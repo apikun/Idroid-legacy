@@ -1,0 +1,12 @@
+{
+  "koly_trailer": true,
+  "hfs_signature_at_0x400": null,
+  "head_nonzero_ratio": 0.9668,
+  "ok": true,
+  "block_size": 512,
+  "data_length": 1465131618,
+  "data_offset": 122368,
+  "blocks": 2861586,
+  "key": "ff95d392...a86f30f5 (36 bytes: AES-128 key + HMAC-SHA1 key)",
+  "image": "058-4438-009.dmg from iPhone6,1_7.1.2_11D257_Restore.ipsw"
+}

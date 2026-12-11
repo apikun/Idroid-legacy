@@ -1,0 +1,36 @@
+{
+  "ipsw": "/home/z/my-project/fwprep-cache/iPhone6,1_7.1.2_11D257_Restore.ipsw",
+  "identify": {
+    "device": "iPhone6,1",
+    "device_class": "n51ap",
+    "classes_in_manifest": [
+      "n51ap"
+    ],
+    "build": "11D257",
+    "version": "7.1.2",
+    "manifest_member": "BuildManifest.plist",
+    "rootfs_path": "058-4438-009.dmg",
+    "rootfs_size": 1465254400,
+    "rootfs_selected_by": "Manifest.OS.Info.Path",
+    "kernelcache_path": "kernelcache.release.n51",
+    "dmg_entries": [
+      {
+        "path": "058-4122-010.dmg",
+        "size": 9388175,
+        "compressed": 9391040
+      },
+      {
+        "path": "058-4345-010.dmg",
+        "size": 8695951,
+        "compressed": 8698606
+      },
+      {
+        "path": "058-4438-009.dmg",
+        "size": 1465254400,
+        "compressed": 1465580642
+      }
+    ],
+    "identity_count": 2,
+    "matching_identities": 2
+  }
+}
