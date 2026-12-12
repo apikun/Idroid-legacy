@@ -10,8 +10,12 @@ ported; `ikernel` (forked from upstream iDroid's seccomp-based userspace
 kernel) provides Darwin interfaces over Android's Linux kernel.
 
 **Status:** Milestone 1 (firmware preparation) is **IMPLEMENTED / TESTED /
-VERIFIED** against the real firmware. Everything else is not started.
-Honest statuses: [docs/COMPATIBILITY-MATRIX.md](docs/COMPATIBILITY-MATRIX.md).
+VERIFIED** against the real firmware. Milestone 2 (HFS+/decmpfs reader, Mach-O
+loader core, dyld + shared-cache reader, syscall-number recovery) is
+**IMPLEMENTED / TESTED on host**; every device-dependent layer (seccomp trap
+path, dyld start-up, Mach IPC, signals) is **BLOCKED** — no ARM64 Android
+hardware was available. Honest statuses:
+[docs/COMPATIBILITY-MATRIX.md](docs/COMPATIBILITY-MATRIX.md).
 
 ## What is proven so far (all against the real 11D257 IPSW)
 
@@ -29,14 +33,34 @@ Honest statuses: [docs/COMPATIBILITY-MATRIX.md](docs/COMPATIBILITY-MATRIX.md).
    → a valid HFSX volume (HX, v5, 4096-byte blocks, **49,142 files / 21,702
    folders**, journaled).
 
-Evidence with reproduction commands: [docs/TEST-REPORT-MILESTONE-1.md](docs/TEST-REPORT-MILESTONE-1.md).
+5. **The rootfs is decmpfs-compressed**: 41,947 of 49,142 files (86 %) are
+   compressed — 37,816 inline (type 3) and 4,131 with a 64 KiB block table in
+   the resource fork (type 4). The reader expands **all 41,947 to exactly the
+   size in their `com.apple.decmpfs` header** (0 mismatches), which is what made
+   the Milestone 2 measurements possible.
+6. **Mach-O inventory**: 780 images (461 FAT armv7+arm64, 319 thin arm64),
+   303 executables (all `LC_MAIN`), one `dyld` (`LC_UNIXTHREAD`), 0 encrypted,
+   780 code-signed. Evidence: [docs/MACHO-SURVEY-11D257.md](docs/MACHO-SURVEY-11D257.md).
+7. **The shared cache is where the system libraries live**: 702 images, 3
+   mappings, base 0x120000000. `libsystem_kernel.dylib` (131,072 B) was
+   extracted from it and scanned: 400 `svc #0x80` sites, 399 resolved, 337 BSD
+   numbers (plain 1…455, **not** the x86_64-style 0x2000000+n) and 42 negative
+   mach traps. Evidence: [docs/SYSCALLS-11D257.md](docs/SYSCALLS-11D257.md).
+
+Evidence with reproduction commands:
+[docs/TEST-REPORT-MILESTONE-1.md](docs/TEST-REPORT-MILESTONE-1.md) and
+[docs/TEST-REPORT-MILESTONE-2.md](docs/TEST-REPORT-MILESTONE-2.md).
+Architecture: [docs/ARCHITECTURE-MILESTONE-2.md](docs/ARCHITECTURE-MILESTONE-2.md).
 
 ## Repository layout
 
 ```
-fwprep/    Milestone 1 utility (Python): download → identify → decrypt → extract → verify
-docs/      inspection records, architecture comparison, ARM64 architecture draft,
-           milestone report, test report, compatibility matrix, JSON evidence
+fwprep/    Milestone 1+2 utility (Python): download → identify → decrypt → extract,
+           plus HFS+/decmpfs reading, Mach-O survey, syscall recovery
+macho/     Milestone 2 loader core (C++17): parse/validate/map/entry + CLI + tests
+scripts/   evidence generators (docs tables come from the JSON reports)
+docs/      architecture docs, survey and syscall tables, test reports, matrix,
+           JSON evidence under docs/reports/
 ```
 
 Upstream architecture is preserved conceptually (`ikernel` = seccomp trap layer
@@ -59,8 +83,19 @@ python -m fwprep.cli decrypt --cache-dir ./cache \
     --out rootfs-decrypted.dmg
 python -m fwprep.cli extract --dmg rootfs-decrypted.dmg --out rootfs-hfs.img
 
-# tests (synthetic fixtures only, no Apple firmware needed)
+# tests (65 unit tests, synthetic fixtures only, no Apple firmware needed)
 cd fwprep && python -m unittest discover -s tests -t .
+
+# Milestone 2: whole-volume validation, Mach-O survey, syscall recovery
+python3 -m fwprep.cli hfs-verify --img rootfs-hfs.img
+python3 -m fwprep.cli macho-survey --img rootfs-hfs.img --report survey.json
+python3 -m fwprep.cli syscalls --img rootfs-hfs.img \
+    --master xnu-2422.115.4/bsd/kern/syscalls.master --report syscalls.json
+
+# Milestone 2: loader core, built and tested against real iOS 7.1.2 binaries
+./macho/fetch-fixtures.sh rootfs-hfs.img      # extracts 3 real binaries (not committed)
+make -C macho test && ./macho/macho_test macho/fixtures
+./macho/macho_tool map macho/fixtures/SpringBoard
 ```
 
 ## Reference projects (all inspected, records in docs/REPOSITORY-INSPECTION.md)

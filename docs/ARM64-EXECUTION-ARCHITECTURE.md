@@ -1,5 +1,11 @@
 # ARM64 Execution Architecture (DRAFT 1 — mandatory before Milestone 2)
 
+> **Superseded in part by Milestone 2 measurements.** The seven open items below
+> were written before any firmware was read. Items 1 (syscall numbering) and 3
+> (entry-point mechanism) are now **closed by measurement**, and item 1's
+> expected encoding was **wrong** — see §7. The current architecture is
+> [docs/ARCHITECTURE-MILESTONE-2.md](docs/ARCHITECTURE-MILESTONE-2.md).
+
 **Status: DRAFT.** This document satisfies the brief's requirement that an
 explicit architecture document exists *before Milestone 2 implementation
 starts*. It is grounded in files actually inspected (cited by path), and it
@@ -104,3 +110,15 @@ model, evidenced by `kernel/entry.S`, `kernel/trap.cpp`, `kernel/signals.cpp`,
   with real iOS 7.1.2 binaries.
 - CPU emulation of any kind (forbidden by the brief unless a technical
   requirement is demonstrated — none has been).
+
+
+## 7. Milestone 2 outcome against these open items
+
+| # | Open item | Outcome (measured on 11D257) |
+| --- | --- | --- |
+| 1 | syscall number bases | **Closed, and the guess was wrong.** BSD numbers are plain 1…455 in x16, not `0x2000000 + n`; mach traps are negative (−3…−89). 400 `svc` sites in `libsystem_kernel`, 399 resolved. 251 numbers corroborated by the public master, 86 land on `nosys` slots (iOS 7 has calls the 2422 master lacks). |
+| 2 | dyld-210 shared cache under slide | Partly closed: the cache *format* is fully mapped (702 images, 3 mappings, base 0x120000000) and images can be extracted; the slide/rebase procedure is still **BLOCKED** on a device. |
+| 3 | entry-point mechanism per binary | **Closed.** 303 executables use `LC_MAIN`, `dyld` alone uses `LC_UNIXTHREAD`, 476 images have no entry. The loader supports both and is tested on both. |
+| 4 | seccomp `TSYNC` availability | Still **BLOCKED** — no device. The probe program and acceptance criteria are in `docs/TEST-REPORT-MILESTONE-2.md` §6. |
+| 5 | signal translation set | Not started; the mapping table and the "record registers before deciding" rule are specified in `docs/ARCHITECTURE-MILESTONE-2.md` §6. |
+| 6 | decision requests (licence, vendoring) | Still open for the repository owner; no upstream code has been vendored, which keeps both options available. |

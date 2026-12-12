@@ -9,6 +9,12 @@ Subcommands:
   verify    run structural verification and write a JSON report
   all       lookup -> download -> identify -> decrypt -> extract -> verify
   wiki-key  fetch candidate RootFilesystemKey/IV from theiphonewiki (untrusted)
+  hfs-ls    list a directory inside the extracted HFS+ volume
+  hfs-extract  copy one file out of the volume (decmpfs expanded)
+  macho-survey  tabulate Mach-O properties of every binary in the volume
+  syscalls   recover Darwin syscall/mach-trap numbers from the real firmware
+  hfs-attrs  dump the extended attributes of one file
+  hfs-verify validate every file of the volume (decmpfs expansion included)
 """
 
 import argparse
@@ -25,6 +31,8 @@ from . import (
     dmg,
     firmware,
     hfs,
+    hfsplus,
+    macho,
     verify,
     wikikey,
 )
@@ -205,6 +213,176 @@ def cmd_extract(args):
     return 0
 
 
+def _open_img(args):
+    return hfsplus.HFSVolume(args.img)
+
+
+def cmd_hfs_ls(args):
+    vol = _open_img(args)
+    entries = vol.listdir(args.path)
+    for name in sorted(entries):
+        e = entries[name]
+        if e["type"] == "folder":
+            print("d %8d  %s" % (e["valence"], name))
+        else:
+            print("f %8d  %s" % (e["data"].logical_size, name))
+    return 0
+
+
+def cmd_hfs_extract(args):
+    vol = _open_img(args)
+    data = vol.read_file(args.path)
+    out = args.out or os.path.basename(args.path.rstrip("/")) or "extracted.bin"
+    with open(out, "wb") as f:
+        f.write(data)
+    info = vol.decmpfs_info(vol.resolve(args.path)[0])
+    print("wrote %s (%d bytes)%s" % (
+        out, len(data),
+        " decmpfs type %d, %d -> %d bytes" % (info["compression_type"],
+                                              info["uncompressed_size"], len(data))
+        if info else ""))
+    return 0
+
+
+def cmd_macho_survey(args):
+    vol = _open_img(args)
+    report = macho.survey_volume(vol, limit=args.limit)
+    print(json.dumps(report["summary"], indent=2))
+    _write_report(args, report, "_macho_survey")
+    return 0
+
+
+def cmd_syscalls(args):
+    vol = _open_img(args)
+    cache_rel = "/System/Library/Caches/com.apple.dyld/dyld_shared_cache_arm64"
+    import os
+    import tempfile
+    from fwprep import sharedcache, syscalls as sc
+    with tempfile.NamedTemporaryFile(delete=False) as tf:
+        tmp = tf.name
+    try:
+        with open(tmp, "wb") as f:
+            f.write(vol.read_file(cache_rel))
+        cache = sharedcache.SharedCache(tmp)
+        image = cache.read_image(args.dylib)
+        hdr = macho.parse_macho(image)
+        address = cache.find_image(args.dylib)["address"]
+        section = next(s for s in hdr["segments"] if s["segname"] == "__TEXT")
+        text = next(s for s in section["sections"] if s["sectname"] == "__text")
+        sites = sc.recover_syscall_numbers(image, text, address, lookback=args.lookback)
+        report = sc.summarize(sites)
+        report["dylib"] = args.dylib
+        report["section"] = {"addr": "0x%x" % text["addr"], "size": text["size"]}
+        report["dylib_bytes"] = len(image)
+        report["mach_traps"] = [
+            {"raw": "0x%x" % v, "trap": v - (1 << 64)} for v in
+            sorted({x["value"] for x in sites
+                    if x["value"] is not None and x["value"] >= (1 << 63)})]
+        if args.master:
+            report["master_check"] = _check_against_master(report, args.master)
+        print("dylib %s: %d bytes, %d svc sites, %d resolved, %d unresolved" % (
+            args.dylib, len(image), len(sites),
+            sum(1 for x in sites if x["value"] is not None),
+            sum(1 for x in sites if x["value"] is None)))
+        print("BSD numbers: %d distinct (max %d)" % (
+            len([v for v in report["values"] if v.get("bsd_n") is not None]),
+            max((v["bsd_n"] for v in report["values"] if v.get("bsd_n") is not None),
+                default=0)))
+        print("mach traps: %s" % [t["trap"] for t in report["mach_traps"]][:12])
+        _write_report(args, report, "_syscalls")
+        return 0
+    finally:
+        os.unlink(tmp)
+
+
+def _check_against_master(report, master_path):
+    """Name the recovered numbers with xnu's syscalls.master, if available.
+
+    The master is a *reference*, not an authority for iOS 7.1.2: it is the
+    public xnu-2422.115.4 file, which has no arm64 entry, but its numbering has
+    been stable across Darwin releases for the BSD calls, so a name match is
+    strong corroboration and a mismatch is reported, never hidden.
+    """
+    import re
+    names = {}
+    try:
+        with open(master_path) as f:
+            for line in f:
+                m = re.match(r"^(\d+)\s+AUE_\w+\s+\w+\s+\{\s+(.*)$", line)
+                if not m:
+                    continue
+                n = int(m.group(1))
+                call = re.search(r"(\w+)\(", m.group(2))
+                names[n] = call.group(1) if call else m.group(2).split(";")[0].strip()
+    except OSError as e:
+        return {"error": "cannot read %s: %s" % (master_path, e)}
+    present = []
+    for v in report["values"]:
+        n = v.get("bsd_n")
+        if n is not None:
+            v["name"] = names.get(n)
+            present.append(n)
+    missing = [n for n in sorted(set(names) - set(present))
+               if names.get(n) != "nosys"]
+    return {
+        "master": master_path,
+        "master_max": max(names) if names else None,
+        "named": sum(1 for v in report["values"] if v.get("name")),
+        "present": len(present),
+        "missing": [{"n": n, "name": names[n]} for n in missing],
+        "note": "xnu-2422.115.4 master has no arm64 table; names corroborate, "
+                "they do not define, the firmware numbers",
+    }
+
+
+def cmd_hfs_attrs(args):
+    vol = _open_img(args)
+    entry, _ = vol.resolve(args.path)
+    if not entry:
+        print("no such file: %s" % args.path)
+        return 1
+    attrs = vol.attributes(entry["id"])
+    print("file %s (id %d): %d attribute(s)" % (args.path, entry["id"], len(attrs)))
+    for name in sorted(attrs):
+        data = attrs[name]
+        print("  %-24s %d bytes  %s" % (name, len(data), data[:32].hex()))
+    return 0
+
+
+def cmd_hfs_verify(args):
+    vol = _open_img(args)
+    from fwprep import sharedcache  # noqa: F401  (documented in the report)
+    files = 0
+    compressed = 0
+    types = {}
+    failures = []
+    for path, entry in vol.walk("/"):
+        files += 1
+        info = vol.decmpfs_info(entry) if entry["type"] == "file" else None
+        if info:
+            compressed += 1
+            types[str(info["compression_type"])] = types.get(str(info["compression_type"]), 0) + 1
+        try:
+            data = vol.read_file_entry(entry)
+        except Exception as e:  # noqa: BLE001 - report, do not abort
+            failures.append({"path": path, "error": repr(e)})
+            continue
+        if info and len(data) != info["uncompressed_size"]:
+            failures.append({"path": path, "error": "size mismatch",
+                             "got": len(data), "expected": info["uncompressed_size"]})
+        if args.limit and files >= args.limit:
+            break
+    report = {"image": args.img, "files": files, "compressed": compressed,
+              "compression_types": types, "failures": failures[:50],
+              "failure_count": len(failures),
+              "volume": {"signature": vol.signature, "block_size": vol.block_size,
+                          "file_count": vol.file_count, "folder_count": vol.folder_count}}
+    print("files %d, compressed %d, types %s, failures %d" % (
+        files, compressed, types, len(failures)))
+    _write_report(args, report, "_hfs_verify")
+    return 0 if not failures else 1
+
+
 def cmd_verify(args):
     path = _resolve_ipsw(args)
     report = verify.verify_ipsw(path, args.device, args.build, args.version)
@@ -341,6 +519,42 @@ def build_parser():
     sp.add_argument("--force", action="store_true")
     sp.add_argument("--report")
     sp.set_defaults(func=cmd_all)
+
+    sp = sub.add_parser("hfs-ls", help="list a directory of the extracted volume")
+    sp.add_argument("--img", required=True)
+    sp.add_argument("--path", default="/")
+    sp.set_defaults(func=cmd_hfs_ls)
+
+    sp = sub.add_parser("hfs-extract", help="copy one file out of the volume")
+    sp.add_argument("--img", required=True)
+    sp.add_argument("--path", required=True)
+    sp.add_argument("--out")
+    sp.set_defaults(func=cmd_hfs_extract)
+
+    sp = sub.add_parser("macho-survey", help="tabulate Mach-O properties")
+    sp.add_argument("--img", required=True)
+    sp.add_argument("--limit", type=int, default=0)
+    sp.add_argument("--report")
+    sp.set_defaults(func=cmd_macho_survey)
+
+    sp = sub.add_parser("syscalls", help="recover Darwin syscall numbers from the firmware")
+    sp.add_argument("--img", required=True)
+    sp.add_argument("--dylib", default="/usr/lib/system/libsystem_kernel.dylib")
+    sp.add_argument("--lookback", type=int, default=16)
+    sp.add_argument("--master", help="xnu bsd/kern/syscalls.master for name cross-check")
+    sp.add_argument("--report")
+    sp.set_defaults(func=cmd_syscalls)
+
+    sp = sub.add_parser("hfs-verify", help="validate every file (decmpfs included)")
+    sp.add_argument("--img", required=True)
+    sp.add_argument("--limit", type=int, default=0)
+    sp.add_argument("--report")
+    sp.set_defaults(func=cmd_hfs_verify)
+
+    sp = sub.add_parser("hfs-attrs", help="dump a file's extended attributes")
+    sp.add_argument("--img", required=True)
+    sp.add_argument("--path", required=True)
+    sp.set_defaults(func=cmd_hfs_attrs)
 
     sp = sub.add_parser("wiki-key", help="fetch candidate key/IV from theiphonewiki")
     _add_common(sp)

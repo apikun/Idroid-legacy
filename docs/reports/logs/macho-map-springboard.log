@@ -1,0 +1,5 @@
+reserved __PAGEZERO       at 0x0 size 0x100000000 (guard, not mapped)
+mapped __TEXT           at 0x100000000 size 0x394000
+mapped __DATA           at 0x100394000 size 0x13c000
+mapped __LINKEDIT       at 0x1004d4000 size 0x45ec0
+entry pc=0x100004e64 (__TEXT+0x4e64) bytes match the file

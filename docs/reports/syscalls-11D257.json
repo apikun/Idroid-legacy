@@ -1,0 +1,2511 @@
+{
+  "values": [
+    {
+      "raw": "0x0",
+      "sites": 1,
+      "bsd_n": null
+    },
+    {
+      "raw": "0x1",
+      "sites": 1,
+      "bsd_n": 1,
+      "name": "exit"
+    },
+    {
+      "raw": "0x4",
+      "sites": 1,
+      "bsd_n": 4,
+      "name": "write"
+    },
+    {
+      "raw": "0x5",
+      "sites": 1,
+      "bsd_n": 5,
+      "name": "open"
+    },
+    {
+      "raw": "0x7",
+      "sites": 1,
+      "bsd_n": 7,
+      "name": "wait4"
+    },
+    {
+      "raw": "0x9",
+      "sites": 1,
+      "bsd_n": 9,
+      "name": "link"
+    },
+    {
+      "raw": "0xc",
+      "sites": 1,
+      "bsd_n": 12,
+      "name": "chdir"
+    },
+    {
+      "raw": "0xd",
+      "sites": 1,
+      "bsd_n": 13,
+      "name": "fchdir"
+    },
+    {
+      "raw": "0xe",
+      "sites": 1,
+      "bsd_n": 14,
+      "name": "mknod"
+    },
+    {
+      "raw": "0xf",
+      "sites": 1,
+      "bsd_n": 15,
+      "name": "chmod"
+    },
+    {
+      "raw": "0x10",
+      "sites": 1,
+      "bsd_n": 16,
+      "name": "chown"
+    },
+    {
+      "raw": "0x14",
+      "sites": 1,
+      "bsd_n": 20,
+      "name": "getpid"
+    },
+    {
+      "raw": "0x17",
+      "sites": 1,
+      "bsd_n": 23,
+      "name": "setuid"
+    },
+    {
+      "raw": "0x18",
+      "sites": 1,
+      "bsd_n": 24,
+      "name": "getuid"
+    },
+    {
+      "raw": "0x19",
+      "sites": 2,
+      "bsd_n": 25,
+      "name": "geteuid"
+    },
+    {
+      "raw": "0x1a",
+      "sites": 1,
+      "bsd_n": 26,
+      "name": "ptrace"
+    },
+    {
+      "raw": "0x1b",
+      "sites": 1,
+      "bsd_n": 27,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1c",
+      "sites": 1,
+      "bsd_n": 28,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1d",
+      "sites": 1,
+      "bsd_n": 29,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1e",
+      "sites": 1,
+      "bsd_n": 30,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1f",
+      "sites": 1,
+      "bsd_n": 31,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x20",
+      "sites": 1,
+      "bsd_n": 32,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x21",
+      "sites": 1,
+      "bsd_n": 33,
+      "name": "access"
+    },
+    {
+      "raw": "0x22",
+      "sites": 1,
+      "bsd_n": 34,
+      "name": "chflags"
+    },
+    {
+      "raw": "0x23",
+      "sites": 1,
+      "bsd_n": 35,
+      "name": "fchflags"
+    },
+    {
+      "raw": "0x24",
+      "sites": 1,
+      "bsd_n": 36,
+      "name": "sync"
+    },
+    {
+      "raw": "0x25",
+      "sites": 1,
+      "bsd_n": 37,
+      "name": "kill"
+    },
+    {
+      "raw": "0x27",
+      "sites": 1,
+      "bsd_n": 39,
+      "name": "getppid"
+    },
+    {
+      "raw": "0x29",
+      "sites": 1,
+      "bsd_n": 41,
+      "name": "dup"
+    },
+    {
+      "raw": "0x2a",
+      "sites": 1,
+      "bsd_n": 42,
+      "name": "pipe"
+    },
+    {
+      "raw": "0x2b",
+      "sites": 1,
+      "bsd_n": 43,
+      "name": "getegid"
+    },
+    {
+      "raw": "0x2e",
+      "sites": 1,
+      "bsd_n": 46,
+      "name": "sigaction"
+    },
+    {
+      "raw": "0x30",
+      "sites": 1,
+      "bsd_n": 48,
+      "name": "sigprocmask"
+    },
+    {
+      "raw": "0x31",
+      "sites": 1,
+      "bsd_n": 49,
+      "name": "getlogin"
+    },
+    {
+      "raw": "0x32",
+      "sites": 1,
+      "bsd_n": 50,
+      "name": "setlogin"
+    },
+    {
+      "raw": "0x33",
+      "sites": 1,
+      "bsd_n": 51,
+      "name": "acct"
+    },
+    {
+      "raw": "0x34",
+      "sites": 1,
+      "bsd_n": 52,
+      "name": "sigpending"
+    },
+    {
+      "raw": "0x35",
+      "sites": 1,
+      "bsd_n": 53,
+      "name": "sigaltstack"
+    },
+    {
+      "raw": "0x36",
+      "sites": 1,
+      "bsd_n": 54,
+      "name": "ioctl"
+    },
+    {
+      "raw": "0x37",
+      "sites": 1,
+      "bsd_n": 55,
+      "name": "reboot"
+    },
+    {
+      "raw": "0x38",
+      "sites": 1,
+      "bsd_n": 56,
+      "name": "revoke"
+    },
+    {
+      "raw": "0x39",
+      "sites": 1,
+      "bsd_n": 57,
+      "name": "symlink"
+    },
+    {
+      "raw": "0x3a",
+      "sites": 1,
+      "bsd_n": 58,
+      "name": "readlink"
+    },
+    {
+      "raw": "0x3b",
+      "sites": 1,
+      "bsd_n": 59,
+      "name": "execve"
+    },
+    {
+      "raw": "0x3c",
+      "sites": 1,
+      "bsd_n": 60,
+      "name": "umask"
+    },
+    {
+      "raw": "0x3d",
+      "sites": 1,
+      "bsd_n": 61,
+      "name": "chroot"
+    },
+    {
+      "raw": "0x41",
+      "sites": 1,
+      "bsd_n": 65,
+      "name": "msync"
+    },
+    {
+      "raw": "0x42",
+      "sites": 2,
+      "bsd_n": 66,
+      "name": "vfork"
+    },
+    {
+      "raw": "0x49",
+      "sites": 1,
+      "bsd_n": 73,
+      "name": "munmap"
+    },
+    {
+      "raw": "0x4a",
+      "sites": 1,
+      "bsd_n": 74,
+      "name": "mprotect"
+    },
+    {
+      "raw": "0x4b",
+      "sites": 1,
+      "bsd_n": 75,
+      "name": "madvise"
+    },
+    {
+      "raw": "0x4e",
+      "sites": 1,
+      "bsd_n": 78,
+      "name": "mincore"
+    },
+    {
+      "raw": "0x4f",
+      "sites": 1,
+      "bsd_n": 79,
+      "name": "getgroups"
+    },
+    {
+      "raw": "0x50",
+      "sites": 1,
+      "bsd_n": 80,
+      "name": "setgroups"
+    },
+    {
+      "raw": "0x51",
+      "sites": 1,
+      "bsd_n": 81,
+      "name": "getpgrp"
+    },
+    {
+      "raw": "0x52",
+      "sites": 1,
+      "bsd_n": 82,
+      "name": "setpgid"
+    },
+    {
+      "raw": "0x53",
+      "sites": 1,
+      "bsd_n": 83,
+      "name": "setitimer"
+    },
+    {
+      "raw": "0x55",
+      "sites": 1,
+      "bsd_n": 85,
+      "name": "swapon"
+    },
+    {
+      "raw": "0x56",
+      "sites": 1,
+      "bsd_n": 86,
+      "name": "getitimer"
+    },
+    {
+      "raw": "0x59",
+      "sites": 1,
+      "bsd_n": 89,
+      "name": "getdtablesize"
+    },
+    {
+      "raw": "0x5a",
+      "sites": 1,
+      "bsd_n": 90,
+      "name": "dup2"
+    },
+    {
+      "raw": "0x5c",
+      "sites": 1,
+      "bsd_n": 92,
+      "name": "fcntl"
+    },
+    {
+      "raw": "0x5d",
+      "sites": 1,
+      "bsd_n": 93,
+      "name": "select"
+    },
+    {
+      "raw": "0x60",
+      "sites": 1,
+      "bsd_n": 96,
+      "name": "setpriority"
+    },
+    {
+      "raw": "0x61",
+      "sites": 1,
+      "bsd_n": 97,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x62",
+      "sites": 1,
+      "bsd_n": 98,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x64",
+      "sites": 1,
+      "bsd_n": 100,
+      "name": "getpriority"
+    },
+    {
+      "raw": "0x68",
+      "sites": 1,
+      "bsd_n": 104,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x69",
+      "sites": 1,
+      "bsd_n": 105,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x6a",
+      "sites": 1,
+      "bsd_n": 106,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x6f",
+      "sites": 1,
+      "bsd_n": 111,
+      "name": "sigsuspend"
+    },
+    {
+      "raw": "0x74",
+      "sites": 1,
+      "bsd_n": 116,
+      "name": "gettimeofday"
+    },
+    {
+      "raw": "0x75",
+      "sites": 1,
+      "bsd_n": 117,
+      "name": "getrusage"
+    },
+    {
+      "raw": "0x78",
+      "sites": 1,
+      "bsd_n": 120,
+      "name": "readv"
+    },
+    {
+      "raw": "0x7a",
+      "sites": 1,
+      "bsd_n": 122,
+      "name": "settimeofday"
+    },
+    {
+      "raw": "0x7b",
+      "sites": 1,
+      "bsd_n": 123,
+      "name": "fchown"
+    },
+    {
+      "raw": "0x7c",
+      "sites": 1,
+      "bsd_n": 124,
+      "name": "fchmod"
+    },
+    {
+      "raw": "0x7e",
+      "sites": 1,
+      "bsd_n": 126,
+      "name": "setreuid"
+    },
+    {
+      "raw": "0x7f",
+      "sites": 1,
+      "bsd_n": 127,
+      "name": "setregid"
+    },
+    {
+      "raw": "0x80",
+      "sites": 1,
+      "bsd_n": 128,
+      "name": "rename"
+    },
+    {
+      "raw": "0x84",
+      "sites": 1,
+      "bsd_n": 132,
+      "name": "mkfifo"
+    },
+    {
+      "raw": "0x85",
+      "sites": 1,
+      "bsd_n": 133,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x86",
+      "sites": 1,
+      "bsd_n": 134,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x87",
+      "sites": 1,
+      "bsd_n": 135,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x88",
+      "sites": 1,
+      "bsd_n": 136,
+      "name": "mkdir"
+    },
+    {
+      "raw": "0x89",
+      "sites": 1,
+      "bsd_n": 137,
+      "name": "rmdir"
+    },
+    {
+      "raw": "0x8a",
+      "sites": 1,
+      "bsd_n": 138,
+      "name": "utimes"
+    },
+    {
+      "raw": "0x8b",
+      "sites": 1,
+      "bsd_n": 139,
+      "name": "futimes"
+    },
+    {
+      "raw": "0x8c",
+      "sites": 1,
+      "bsd_n": 140,
+      "name": "adjtime"
+    },
+    {
+      "raw": "0x8e",
+      "sites": 1,
+      "bsd_n": 142,
+      "name": "gethostuuid"
+    },
+    {
+      "raw": "0x93",
+      "sites": 1,
+      "bsd_n": 147,
+      "name": "setsid"
+    },
+    {
+      "raw": "0x94",
+      "sites": 1,
+      "bsd_n": 148,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x95",
+      "sites": 1,
+      "bsd_n": 149,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x97",
+      "sites": 1,
+      "bsd_n": 151,
+      "name": "getpgid"
+    },
+    {
+      "raw": "0x98",
+      "sites": 1,
+      "bsd_n": 152,
+      "name": "setprivexec"
+    },
+    {
+      "raw": "0x99",
+      "sites": 1,
+      "bsd_n": 153,
+      "name": "pread"
+    },
+    {
+      "raw": "0x9a",
+      "sites": 1,
+      "bsd_n": 154,
+      "name": "pwrite"
+    },
+    {
+      "raw": "0x9b",
+      "sites": 1,
+      "bsd_n": 155,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x9f",
+      "sites": 1,
+      "bsd_n": 159,
+      "name": "unmount"
+    },
+    {
+      "raw": "0xa1",
+      "sites": 1,
+      "bsd_n": 161,
+      "name": "nosys"
+    },
+    {
+      "raw": "0xa5",
+      "sites": 1,
+      "bsd_n": 165,
+      "name": "quotactl"
+    },
+    {
+      "raw": "0xa7",
+      "sites": 1,
+      "bsd_n": 167,
+      "name": "mount"
+    },
+    {
+      "raw": "0xa9",
+      "sites": 1,
+      "bsd_n": 169,
+      "name": "csops"
+    },
+    {
+      "raw": "0xaa",
+      "sites": 1,
+      "bsd_n": 170,
+      "name": "csops_audittoken"
+    },
+    {
+      "raw": "0xad",
+      "sites": 1,
+      "bsd_n": 173,
+      "name": "waitid"
+    },
+    {
+      "raw": "0xb4",
+      "sites": 1,
+      "bsd_n": 180,
+      "name": "kdebug_trace"
+    },
+    {
+      "raw": "0xb5",
+      "sites": 1,
+      "bsd_n": 181,
+      "name": "setgid"
+    },
+    {
+      "raw": "0xb6",
+      "sites": 1,
+      "bsd_n": 182,
+      "name": "setegid"
+    },
+    {
+      "raw": "0xb7",
+      "sites": 1,
+      "bsd_n": 183,
+      "name": "seteuid"
+    },
+    {
+      "raw": "0xb8",
+      "sites": 1,
+      "bsd_n": 184,
+      "name": "sigreturn"
+    },
+    {
+      "raw": "0xb9",
+      "sites": 1,
+      "bsd_n": 185,
+      "name": "chud"
+    },
+    {
+      "raw": "0xbb",
+      "sites": 1,
+      "bsd_n": 187,
+      "name": "fdatasync"
+    },
+    {
+      "raw": "0xbf",
+      "sites": 1,
+      "bsd_n": 191,
+      "name": "pathconf"
+    },
+    {
+      "raw": "0xc0",
+      "sites": 1,
+      "bsd_n": 192,
+      "name": "fpathconf"
+    },
+    {
+      "raw": "0xc2",
+      "sites": 1,
+      "bsd_n": 194,
+      "name": "getrlimit"
+    },
+    {
+      "raw": "0xc3",
+      "sites": 1,
+      "bsd_n": 195,
+      "name": "setrlimit"
+    },
+    {
+      "raw": "0xc4",
+      "sites": 1,
+      "bsd_n": 196,
+      "name": "getdirentries"
+    },
+    {
+      "raw": "0xc5",
+      "sites": 1,
+      "bsd_n": 197,
+      "name": "mmap"
+    },
+    {
+      "raw": "0xc7",
+      "sites": 1,
+      "bsd_n": 199,
+      "name": "lseek"
+    },
+    {
+      "raw": "0xc8",
+      "sites": 1,
+      "bsd_n": 200,
+      "name": "truncate"
+    },
+    {
+      "raw": "0xc9",
+      "sites": 1,
+      "bsd_n": 201,
+      "name": "ftruncate"
+    },
+    {
+      "raw": "0xca",
+      "sites": 1,
+      "bsd_n": 202,
+      "name": "__sysctl"
+    },
+    {
+      "raw": "0xcb",
+      "sites": 1,
+      "bsd_n": 203,
+      "name": "mlock"
+    },
+    {
+      "raw": "0xcc",
+      "sites": 1,
+      "bsd_n": 204,
+      "name": "munlock"
+    },
+    {
+      "raw": "0xcd",
+      "sites": 1,
+      "bsd_n": 205,
+      "name": "undelete"
+    },
+    {
+      "raw": "0xd8",
+      "sites": 1,
+      "bsd_n": 216,
+      "name": "open_dprotected_np"
+    },
+    {
+      "raw": "0xdc",
+      "sites": 1,
+      "bsd_n": 220,
+      "name": "getattrlist"
+    },
+    {
+      "raw": "0xdd",
+      "sites": 1,
+      "bsd_n": 221,
+      "name": "setattrlist"
+    },
+    {
+      "raw": "0xdf",
+      "sites": 1,
+      "bsd_n": 223,
+      "name": "exchangedata"
+    },
+    {
+      "raw": "0xe1",
+      "sites": 1,
+      "bsd_n": 225,
+      "name": "searchfs"
+    },
+    {
+      "raw": "0xe2",
+      "sites": 1,
+      "bsd_n": 226,
+      "name": "delete"
+    },
+    {
+      "raw": "0xe3",
+      "sites": 1,
+      "bsd_n": 227,
+      "name": "copyfile"
+    },
+    {
+      "raw": "0xe4",
+      "sites": 1,
+      "bsd_n": 228,
+      "name": "fgetattrlist"
+    },
+    {
+      "raw": "0xe5",
+      "sites": 1,
+      "bsd_n": 229,
+      "name": "fsetattrlist"
+    },
+    {
+      "raw": "0xe6",
+      "sites": 1,
+      "bsd_n": 230,
+      "name": "poll"
+    },
+    {
+      "raw": "0xe8",
+      "sites": 1,
+      "bsd_n": 232,
+      "name": "waitevent"
+    },
+    {
+      "raw": "0xe9",
+      "sites": 1,
+      "bsd_n": 233,
+      "name": "modwatch"
+    },
+    {
+      "raw": "0xea",
+      "sites": 1,
+      "bsd_n": 234,
+      "name": "getxattr"
+    },
+    {
+      "raw": "0xeb",
+      "sites": 1,
+      "bsd_n": 235,
+      "name": "fgetxattr"
+    },
+    {
+      "raw": "0xec",
+      "sites": 1,
+      "bsd_n": 236,
+      "name": "setxattr"
+    },
+    {
+      "raw": "0xed",
+      "sites": 1,
+      "bsd_n": 237,
+      "name": "fsetxattr"
+    },
+    {
+      "raw": "0xee",
+      "sites": 1,
+      "bsd_n": 238,
+      "name": "removexattr"
+    },
+    {
+      "raw": "0xef",
+      "sites": 1,
+      "bsd_n": 239,
+      "name": "fremovexattr"
+    },
+    {
+      "raw": "0xf0",
+      "sites": 1,
+      "bsd_n": 240,
+      "name": "listxattr"
+    },
+    {
+      "raw": "0xf1",
+      "sites": 1,
+      "bsd_n": 241,
+      "name": "flistxattr"
+    },
+    {
+      "raw": "0xf2",
+      "sites": 1,
+      "bsd_n": 242,
+      "name": "fsctl"
+    },
+    {
+      "raw": "0xf3",
+      "sites": 1,
+      "bsd_n": 243,
+      "name": "initgroups"
+    },
+    {
+      "raw": "0xf4",
+      "sites": 1,
+      "bsd_n": 244,
+      "name": "posix_spawn"
+    },
+    {
+      "raw": "0xf5",
+      "sites": 1,
+      "bsd_n": 245,
+      "name": "ffsctl"
+    },
+    {
+      "raw": "0xf7",
+      "sites": 1,
+      "bsd_n": 247,
+      "name": "nosys"
+    },
+    {
+      "raw": "0xf8",
+      "sites": 1,
+      "bsd_n": 248,
+      "name": "nosys"
+    },
+    {
+      "raw": "0xfa",
+      "sites": 1,
+      "bsd_n": 250,
+      "name": "minherit"
+    },
+    {
+      "raw": "0xfb",
+      "sites": 1,
+      "bsd_n": 251,
+      "name": "nosys"
+    },
+    {
+      "raw": "0xfc",
+      "sites": 1,
+      "bsd_n": 252,
+      "name": "nosys"
+    },
+    {
+      "raw": "0xfd",
+      "sites": 1,
+      "bsd_n": 253,
+      "name": "nosys"
+    },
+    {
+      "raw": "0xfe",
+      "sites": 1,
+      "bsd_n": 254,
+      "name": "nosys"
+    },
+    {
+      "raw": "0xff",
+      "sites": 1,
+      "bsd_n": 255,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x100",
+      "sites": 1,
+      "bsd_n": 256,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x102",
+      "sites": 1,
+      "bsd_n": 258,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x103",
+      "sites": 1,
+      "bsd_n": 259,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x104",
+      "sites": 1,
+      "bsd_n": 260,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x105",
+      "sites": 1,
+      "bsd_n": 261,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x106",
+      "sites": 1,
+      "bsd_n": 262,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x107",
+      "sites": 1,
+      "bsd_n": 263,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x108",
+      "sites": 1,
+      "bsd_n": 264,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x109",
+      "sites": 1,
+      "bsd_n": 265,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x10a",
+      "sites": 1,
+      "bsd_n": 266,
+      "name": "shm_open"
+    },
+    {
+      "raw": "0x10b",
+      "sites": 1,
+      "bsd_n": 267,
+      "name": "shm_unlink"
+    },
+    {
+      "raw": "0x10c",
+      "sites": 1,
+      "bsd_n": 268,
+      "name": "sem_open"
+    },
+    {
+      "raw": "0x10d",
+      "sites": 1,
+      "bsd_n": 269,
+      "name": "sem_close"
+    },
+    {
+      "raw": "0x10e",
+      "sites": 1,
+      "bsd_n": 270,
+      "name": "sem_unlink"
+    },
+    {
+      "raw": "0x10f",
+      "sites": 1,
+      "bsd_n": 271,
+      "name": "sem_wait"
+    },
+    {
+      "raw": "0x110",
+      "sites": 1,
+      "bsd_n": 272,
+      "name": "sem_trywait"
+    },
+    {
+      "raw": "0x111",
+      "sites": 1,
+      "bsd_n": 273,
+      "name": "sem_post"
+    },
+    {
+      "raw": "0x112",
+      "sites": 1,
+      "bsd_n": 274,
+      "name": "sem_getvalue"
+    },
+    {
+      "raw": "0x113",
+      "sites": 1,
+      "bsd_n": 275,
+      "name": "sem_init"
+    },
+    {
+      "raw": "0x114",
+      "sites": 1,
+      "bsd_n": 276,
+      "name": "sem_destroy"
+    },
+    {
+      "raw": "0x115",
+      "sites": 1,
+      "bsd_n": 277,
+      "name": "open_extended"
+    },
+    {
+      "raw": "0x116",
+      "sites": 1,
+      "bsd_n": 278,
+      "name": "umask_extended"
+    },
+    {
+      "raw": "0x117",
+      "sites": 1,
+      "bsd_n": 279,
+      "name": "stat_extended"
+    },
+    {
+      "raw": "0x118",
+      "sites": 1,
+      "bsd_n": 280,
+      "name": "lstat_extended"
+    },
+    {
+      "raw": "0x119",
+      "sites": 1,
+      "bsd_n": 281,
+      "name": "fstat_extended"
+    },
+    {
+      "raw": "0x11a",
+      "sites": 1,
+      "bsd_n": 282,
+      "name": "chmod_extended"
+    },
+    {
+      "raw": "0x11b",
+      "sites": 1,
+      "bsd_n": 283,
+      "name": "fchmod_extended"
+    },
+    {
+      "raw": "0x11c",
+      "sites": 1,
+      "bsd_n": 284,
+      "name": "access_extended"
+    },
+    {
+      "raw": "0x11d",
+      "sites": 1,
+      "bsd_n": 285,
+      "name": "settid"
+    },
+    {
+      "raw": "0x11e",
+      "sites": 1,
+      "bsd_n": 286,
+      "name": "gettid"
+    },
+    {
+      "raw": "0x11f",
+      "sites": 1,
+      "bsd_n": 287,
+      "name": "setsgroups"
+    },
+    {
+      "raw": "0x120",
+      "sites": 1,
+      "bsd_n": 288,
+      "name": "getsgroups"
+    },
+    {
+      "raw": "0x121",
+      "sites": 1,
+      "bsd_n": 289,
+      "name": "setwgroups"
+    },
+    {
+      "raw": "0x122",
+      "sites": 1,
+      "bsd_n": 290,
+      "name": "getwgroups"
+    },
+    {
+      "raw": "0x123",
+      "sites": 1,
+      "bsd_n": 291,
+      "name": "mkfifo_extended"
+    },
+    {
+      "raw": "0x124",
+      "sites": 1,
+      "bsd_n": 292,
+      "name": "mkdir_extended"
+    },
+    {
+      "raw": "0x125",
+      "sites": 1,
+      "bsd_n": 293,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x126",
+      "sites": 1,
+      "bsd_n": 294,
+      "name": "shared_region_check_np"
+    },
+    {
+      "raw": "0x128",
+      "sites": 1,
+      "bsd_n": 296,
+      "name": "vm_pressure_monitor"
+    },
+    {
+      "raw": "0x129",
+      "sites": 1,
+      "bsd_n": 297,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x12a",
+      "sites": 1,
+      "bsd_n": 298,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x12b",
+      "sites": 1,
+      "bsd_n": 299,
+      "name": "enosys"
+    },
+    {
+      "raw": "0x12c",
+      "sites": 1,
+      "bsd_n": 300,
+      "name": "enosys"
+    },
+    {
+      "raw": "0x12d",
+      "sites": 1,
+      "bsd_n": 301,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x12e",
+      "sites": 1,
+      "bsd_n": 302,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x12f",
+      "sites": 1,
+      "bsd_n": 303,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x130",
+      "sites": 1,
+      "bsd_n": 304,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x131",
+      "sites": 1,
+      "bsd_n": 305,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x132",
+      "sites": 1,
+      "bsd_n": 306,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x133",
+      "sites": 1,
+      "bsd_n": 307,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x134",
+      "sites": 1,
+      "bsd_n": 308,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x135",
+      "sites": 1,
+      "bsd_n": 309,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x136",
+      "sites": 1,
+      "bsd_n": 310,
+      "name": "getsid"
+    },
+    {
+      "raw": "0x137",
+      "sites": 1,
+      "bsd_n": 311,
+      "name": "settid_with_pid"
+    },
+    {
+      "raw": "0x138",
+      "sites": 1,
+      "bsd_n": 312,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x139",
+      "sites": 1,
+      "bsd_n": 313,
+      "name": "aio_fsync"
+    },
+    {
+      "raw": "0x13a",
+      "sites": 1,
+      "bsd_n": 314,
+      "name": "aio_return"
+    },
+    {
+      "raw": "0x13b",
+      "sites": 1,
+      "bsd_n": 315,
+      "name": "aio_suspend"
+    },
+    {
+      "raw": "0x13c",
+      "sites": 1,
+      "bsd_n": 316,
+      "name": "aio_cancel"
+    },
+    {
+      "raw": "0x13d",
+      "sites": 1,
+      "bsd_n": 317,
+      "name": "aio_error"
+    },
+    {
+      "raw": "0x13e",
+      "sites": 1,
+      "bsd_n": 318,
+      "name": "aio_read"
+    },
+    {
+      "raw": "0x13f",
+      "sites": 1,
+      "bsd_n": 319,
+      "name": "aio_write"
+    },
+    {
+      "raw": "0x140",
+      "sites": 1,
+      "bsd_n": 320,
+      "name": "lio_listio"
+    },
+    {
+      "raw": "0x142",
+      "sites": 1,
+      "bsd_n": 322,
+      "name": "iopolicysys"
+    },
+    {
+      "raw": "0x143",
+      "sites": 1,
+      "bsd_n": 323,
+      "name": "process_policy"
+    },
+    {
+      "raw": "0x144",
+      "sites": 1,
+      "bsd_n": 324,
+      "name": "mlockall"
+    },
+    {
+      "raw": "0x145",
+      "sites": 1,
+      "bsd_n": 325,
+      "name": "munlockall"
+    },
+    {
+      "raw": "0x147",
+      "sites": 2,
+      "bsd_n": 327,
+      "name": "issetugid"
+    },
+    {
+      "raw": "0x148",
+      "sites": 1,
+      "bsd_n": 328,
+      "name": "__pthread_kill"
+    },
+    {
+      "raw": "0x149",
+      "sites": 1,
+      "bsd_n": 329,
+      "name": "__pthread_sigmask"
+    },
+    {
+      "raw": "0x14a",
+      "sites": 1,
+      "bsd_n": 330,
+      "name": "__sigwait"
+    },
+    {
+      "raw": "0x14b",
+      "sites": 1,
+      "bsd_n": 331,
+      "name": "__disable_threadsignal"
+    },
+    {
+      "raw": "0x14c",
+      "sites": 1,
+      "bsd_n": 332,
+      "name": "__pthread_markcancel"
+    },
+    {
+      "raw": "0x14d",
+      "sites": 1,
+      "bsd_n": 333,
+      "name": "__pthread_canceled"
+    },
+    {
+      "raw": "0x14e",
+      "sites": 1,
+      "bsd_n": 334,
+      "name": "__semwait_signal"
+    },
+    {
+      "raw": "0x150",
+      "sites": 1,
+      "bsd_n": 336,
+      "name": "proc_info"
+    },
+    {
+      "raw": "0x151",
+      "sites": 1,
+      "bsd_n": 337,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x152",
+      "sites": 2,
+      "bsd_n": 338,
+      "name": "stat64"
+    },
+    {
+      "raw": "0x153",
+      "sites": 2,
+      "bsd_n": 339,
+      "name": "fstat64"
+    },
+    {
+      "raw": "0x154",
+      "sites": 1,
+      "bsd_n": 340,
+      "name": "lstat64"
+    },
+    {
+      "raw": "0x155",
+      "sites": 1,
+      "bsd_n": 341,
+      "name": "stat64_extended"
+    },
+    {
+      "raw": "0x156",
+      "sites": 1,
+      "bsd_n": 342,
+      "name": "lstat64_extended"
+    },
+    {
+      "raw": "0x157",
+      "sites": 1,
+      "bsd_n": 343,
+      "name": "fstat64_extended"
+    },
+    {
+      "raw": "0x158",
+      "sites": 1,
+      "bsd_n": 344,
+      "name": "getdirentries64"
+    },
+    {
+      "raw": "0x159",
+      "sites": 2,
+      "bsd_n": 345,
+      "name": "statfs64"
+    },
+    {
+      "raw": "0x15a",
+      "sites": 1,
+      "bsd_n": 346,
+      "name": "fstatfs64"
+    },
+    {
+      "raw": "0x15b",
+      "sites": 2,
+      "bsd_n": 347,
+      "name": "getfsstat64"
+    },
+    {
+      "raw": "0x15c",
+      "sites": 1,
+      "bsd_n": 348,
+      "name": "__pthread_chdir"
+    },
+    {
+      "raw": "0x15d",
+      "sites": 1,
+      "bsd_n": 349,
+      "name": "__pthread_fchdir"
+    },
+    {
+      "raw": "0x15e",
+      "sites": 1,
+      "bsd_n": 350,
+      "name": "audit"
+    },
+    {
+      "raw": "0x15f",
+      "sites": 1,
+      "bsd_n": 351,
+      "name": "auditon"
+    },
+    {
+      "raw": "0x161",
+      "sites": 1,
+      "bsd_n": 353,
+      "name": "getauid"
+    },
+    {
+      "raw": "0x162",
+      "sites": 1,
+      "bsd_n": 354,
+      "name": "setauid"
+    },
+    {
+      "raw": "0x166",
+      "sites": 1,
+      "bsd_n": 358,
+      "name": "setaudit_addr"
+    },
+    {
+      "raw": "0x167",
+      "sites": 1,
+      "bsd_n": 359,
+      "name": "auditctl"
+    },
+    {
+      "raw": "0x168",
+      "sites": 1,
+      "bsd_n": 360,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x169",
+      "sites": 1,
+      "bsd_n": 361,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x16a",
+      "sites": 1,
+      "bsd_n": 362,
+      "name": "kqueue"
+    },
+    {
+      "raw": "0x16b",
+      "sites": 2,
+      "bsd_n": 363,
+      "name": "kevent"
+    },
+    {
+      "raw": "0x16c",
+      "sites": 1,
+      "bsd_n": 364,
+      "name": "lchown"
+    },
+    {
+      "raw": "0x16d",
+      "sites": 1,
+      "bsd_n": 365,
+      "name": "stack_snapshot"
+    },
+    {
+      "raw": "0x16e",
+      "sites": 1,
+      "bsd_n": 366,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x16f",
+      "sites": 1,
+      "bsd_n": 367,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x170",
+      "sites": 1,
+      "bsd_n": 368,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x172",
+      "sites": 1,
+      "bsd_n": 370,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x173",
+      "sites": 2,
+      "bsd_n": 371,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x174",
+      "sites": 1,
+      "bsd_n": 372,
+      "name": "uint64_t thread_selfid (void) NO_SYSCALL_STUB"
+    },
+    {
+      "raw": "0x175",
+      "sites": 1,
+      "bsd_n": 373,
+      "name": "ledger"
+    },
+    {
+      "raw": "0x17c",
+      "sites": 1,
+      "bsd_n": 380,
+      "name": "__mac_execve"
+    },
+    {
+      "raw": "0x17d",
+      "sites": 1,
+      "bsd_n": 381,
+      "name": "enosys"
+    },
+    {
+      "raw": "0x17e",
+      "sites": 1,
+      "bsd_n": 382,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x17f",
+      "sites": 1,
+      "bsd_n": 383,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x180",
+      "sites": 1,
+      "bsd_n": 384,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x181",
+      "sites": 1,
+      "bsd_n": 385,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x182",
+      "sites": 1,
+      "bsd_n": 386,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x183",
+      "sites": 1,
+      "bsd_n": 387,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x184",
+      "sites": 1,
+      "bsd_n": 388,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x185",
+      "sites": 1,
+      "bsd_n": 389,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x186",
+      "sites": 1,
+      "bsd_n": 390,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x187",
+      "sites": 1,
+      "bsd_n": 391,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x188",
+      "sites": 1,
+      "bsd_n": 392,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x189",
+      "sites": 1,
+      "bsd_n": 393,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x18a",
+      "sites": 1,
+      "bsd_n": 394,
+      "name": "setlcid"
+    },
+    {
+      "raw": "0x18b",
+      "sites": 1,
+      "bsd_n": 395,
+      "name": "getlcid"
+    },
+    {
+      "raw": "0x18c",
+      "sites": 1,
+      "bsd_n": 396,
+      "name": "read_nocancel"
+    },
+    {
+      "raw": "0x18d",
+      "sites": 1,
+      "bsd_n": 397,
+      "name": "write_nocancel"
+    },
+    {
+      "raw": "0x18e",
+      "sites": 1,
+      "bsd_n": 398,
+      "name": "open_nocancel"
+    },
+    {
+      "raw": "0x18f",
+      "sites": 1,
+      "bsd_n": 399,
+      "name": "close_nocancel"
+    },
+    {
+      "raw": "0x190",
+      "sites": 1,
+      "bsd_n": 400,
+      "name": "wait4_nocancel"
+    },
+    {
+      "raw": "0x191",
+      "sites": 1,
+      "bsd_n": 401,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x192",
+      "sites": 1,
+      "bsd_n": 402,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x193",
+      "sites": 1,
+      "bsd_n": 403,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x194",
+      "sites": 1,
+      "bsd_n": 404,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x195",
+      "sites": 1,
+      "bsd_n": 405,
+      "name": "msync_nocancel"
+    },
+    {
+      "raw": "0x196",
+      "sites": 1,
+      "bsd_n": 406,
+      "name": "fcntl_nocancel"
+    },
+    {
+      "raw": "0x197",
+      "sites": 1,
+      "bsd_n": 407,
+      "name": "select_nocancel"
+    },
+    {
+      "raw": "0x198",
+      "sites": 1,
+      "bsd_n": 408,
+      "name": "fsync_nocancel"
+    },
+    {
+      "raw": "0x199",
+      "sites": 1,
+      "bsd_n": 409,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x19a",
+      "sites": 1,
+      "bsd_n": 410,
+      "name": "sigsuspend_nocancel"
+    },
+    {
+      "raw": "0x19b",
+      "sites": 1,
+      "bsd_n": 411,
+      "name": "readv_nocancel"
+    },
+    {
+      "raw": "0x19c",
+      "sites": 1,
+      "bsd_n": 412,
+      "name": "writev_nocancel"
+    },
+    {
+      "raw": "0x19d",
+      "sites": 1,
+      "bsd_n": 413,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x19e",
+      "sites": 1,
+      "bsd_n": 414,
+      "name": "pread_nocancel"
+    },
+    {
+      "raw": "0x19f",
+      "sites": 1,
+      "bsd_n": 415,
+      "name": "pwrite_nocancel"
+    },
+    {
+      "raw": "0x1a0",
+      "sites": 1,
+      "bsd_n": 416,
+      "name": "waitid_nocancel"
+    },
+    {
+      "raw": "0x1a1",
+      "sites": 1,
+      "bsd_n": 417,
+      "name": "poll_nocancel"
+    },
+    {
+      "raw": "0x1a2",
+      "sites": 1,
+      "bsd_n": 418,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1a3",
+      "sites": 1,
+      "bsd_n": 419,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1a4",
+      "sites": 1,
+      "bsd_n": 420,
+      "name": "sem_wait_nocancel"
+    },
+    {
+      "raw": "0x1a5",
+      "sites": 1,
+      "bsd_n": 421,
+      "name": "aio_suspend_nocancel"
+    },
+    {
+      "raw": "0x1a6",
+      "sites": 1,
+      "bsd_n": 422,
+      "name": "__sigwait_nocancel"
+    },
+    {
+      "raw": "0x1a7",
+      "sites": 1,
+      "bsd_n": 423,
+      "name": "__semwait_signal_nocancel"
+    },
+    {
+      "raw": "0x1a8",
+      "sites": 1,
+      "bsd_n": 424,
+      "name": "__mac_mount"
+    },
+    {
+      "raw": "0x1a9",
+      "sites": 1,
+      "bsd_n": 425,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1aa",
+      "sites": 1,
+      "bsd_n": 426,
+      "name": "__mac_getfsstat"
+    },
+    {
+      "raw": "0x1ab",
+      "sites": 1,
+      "bsd_n": 427,
+      "name": "fsgetpath"
+    },
+    {
+      "raw": "0x1ac",
+      "sites": 2,
+      "bsd_n": 428,
+      "name": "audit_session_self"
+    },
+    {
+      "raw": "0x1ad",
+      "sites": 1,
+      "bsd_n": 429,
+      "name": "audit_session_join"
+    },
+    {
+      "raw": "0x1ae",
+      "sites": 1,
+      "bsd_n": 430,
+      "name": "fileport_makeport"
+    },
+    {
+      "raw": "0x1af",
+      "sites": 1,
+      "bsd_n": 431,
+      "name": "fileport_makefd"
+    },
+    {
+      "raw": "0x1b0",
+      "sites": 1,
+      "bsd_n": 432,
+      "name": "audit_session_port"
+    },
+    {
+      "raw": "0x1b1",
+      "sites": 1,
+      "bsd_n": 433,
+      "name": "pid_suspend"
+    },
+    {
+      "raw": "0x1b2",
+      "sites": 1,
+      "bsd_n": 434,
+      "name": "pid_resume"
+    },
+    {
+      "raw": "0x1b3",
+      "sites": 1,
+      "bsd_n": 435,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1b4",
+      "sites": 1,
+      "bsd_n": 436,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1b6",
+      "sites": 1,
+      "bsd_n": 438,
+      "name": "shared_region_map_and_slide_np"
+    },
+    {
+      "raw": "0x1b7",
+      "sites": 1,
+      "bsd_n": 439,
+      "name": "kas_info"
+    },
+    {
+      "raw": "0x1b8",
+      "sites": 1,
+      "bsd_n": 440,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1b9",
+      "sites": 1,
+      "bsd_n": 441,
+      "name": "guarded_open_np"
+    },
+    {
+      "raw": "0x1bb",
+      "sites": 2,
+      "bsd_n": 443,
+      "name": "guarded_kqueue_np"
+    },
+    {
+      "raw": "0x1bc",
+      "sites": 2,
+      "bsd_n": 444,
+      "name": "change_fdguard_np"
+    },
+    {
+      "raw": "0x1be",
+      "sites": 1,
+      "bsd_n": 446,
+      "name": "proc_rlimit_control"
+    },
+    {
+      "raw": "0x1bf",
+      "sites": 1,
+      "bsd_n": 447,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1c0",
+      "sites": 1,
+      "bsd_n": 448,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1c1",
+      "sites": 1,
+      "bsd_n": 449,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1c2",
+      "sites": 1,
+      "bsd_n": 450,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1c3",
+      "sites": 1,
+      "bsd_n": 451,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1c4",
+      "sites": 1,
+      "bsd_n": 452,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1c5",
+      "sites": 1,
+      "bsd_n": 453,
+      "name": "nosys"
+    },
+    {
+      "raw": "0x1c6",
+      "sites": 1,
+      "bsd_n": 454,
+      "name": "system_override"
+    },
+    {
+      "raw": "0x1c7",
+      "sites": 1,
+      "bsd_n": 455,
+      "name": "vfs_purge"
+    },
+    {
+      "raw": "0xfffffffd",
+      "sites": 2,
+      "mach_trap": -3,
+      "encoded_w16": true
+    },
+    {
+      "raw": "0xffffffffffffffa7",
+      "sites": 1,
+      "mach_trap": -89
+    },
+    {
+      "raw": "0xffffffffffffffc2",
+      "sites": 1,
+      "mach_trap": -62
+    },
+    {
+      "raw": "0xffffffffffffffc3",
+      "sites": 1,
+      "mach_trap": -61
+    },
+    {
+      "raw": "0xffffffffffffffc4",
+      "sites": 1,
+      "mach_trap": -60
+    },
+    {
+      "raw": "0xffffffffffffffc5",
+      "sites": 1,
+      "mach_trap": -59
+    },
+    {
+      "raw": "0xffffffffffffffcb",
+      "sites": 1,
+      "mach_trap": -53
+    },
+    {
+      "raw": "0xffffffffffffffcc",
+      "sites": 1,
+      "mach_trap": -52
+    },
+    {
+      "raw": "0xffffffffffffffcd",
+      "sites": 1,
+      "mach_trap": -51
+    },
+    {
+      "raw": "0xffffffffffffffcf",
+      "sites": 1,
+      "mach_trap": -49
+    },
+    {
+      "raw": "0xffffffffffffffd0",
+      "sites": 1,
+      "mach_trap": -48
+    },
+    {
+      "raw": "0xffffffffffffffd2",
+      "sites": 1,
+      "mach_trap": -46
+    },
+    {
+      "raw": "0xffffffffffffffd3",
+      "sites": 1,
+      "mach_trap": -45
+    },
+    {
+      "raw": "0xffffffffffffffd4",
+      "sites": 1,
+      "mach_trap": -44
+    },
+    {
+      "raw": "0xffffffffffffffd6",
+      "sites": 1,
+      "mach_trap": -42
+    },
+    {
+      "raw": "0xffffffffffffffd7",
+      "sites": 1,
+      "mach_trap": -41
+    },
+    {
+      "raw": "0xffffffffffffffd9",
+      "sites": 1,
+      "mach_trap": -39
+    },
+    {
+      "raw": "0xffffffffffffffda",
+      "sites": 1,
+      "mach_trap": -38
+    },
+    {
+      "raw": "0xffffffffffffffdb",
+      "sites": 1,
+      "mach_trap": -37
+    },
+    {
+      "raw": "0xffffffffffffffdc",
+      "sites": 1,
+      "mach_trap": -36
+    },
+    {
+      "raw": "0xffffffffffffffdd",
+      "sites": 1,
+      "mach_trap": -35
+    },
+    {
+      "raw": "0xffffffffffffffde",
+      "sites": 1,
+      "mach_trap": -34
+    },
+    {
+      "raw": "0xffffffffffffffdf",
+      "sites": 1,
+      "mach_trap": -33
+    },
+    {
+      "raw": "0xffffffffffffffe0",
+      "sites": 1,
+      "mach_trap": -32
+    },
+    {
+      "raw": "0xffffffffffffffe1",
+      "sites": 1,
+      "mach_trap": -31
+    },
+    {
+      "raw": "0xffffffffffffffe3",
+      "sites": 1,
+      "mach_trap": -29
+    },
+    {
+      "raw": "0xffffffffffffffe4",
+      "sites": 1,
+      "mach_trap": -28
+    },
+    {
+      "raw": "0xffffffffffffffe5",
+      "sites": 1,
+      "mach_trap": -27
+    },
+    {
+      "raw": "0xffffffffffffffe6",
+      "sites": 1,
+      "mach_trap": -26
+    },
+    {
+      "raw": "0xffffffffffffffe7",
+      "sites": 1,
+      "mach_trap": -25
+    },
+    {
+      "raw": "0xffffffffffffffe8",
+      "sites": 1,
+      "mach_trap": -24
+    },
+    {
+      "raw": "0xffffffffffffffe9",
+      "sites": 1,
+      "mach_trap": -23
+    },
+    {
+      "raw": "0xffffffffffffffea",
+      "sites": 1,
+      "mach_trap": -22
+    },
+    {
+      "raw": "0xffffffffffffffeb",
+      "sites": 1,
+      "mach_trap": -21
+    },
+    {
+      "raw": "0xffffffffffffffec",
+      "sites": 1,
+      "mach_trap": -20
+    },
+    {
+      "raw": "0xffffffffffffffed",
+      "sites": 1,
+      "mach_trap": -19
+    },
+    {
+      "raw": "0xffffffffffffffee",
+      "sites": 1,
+      "mach_trap": -18
+    },
+    {
+      "raw": "0xffffffffffffffef",
+      "sites": 1,
+      "mach_trap": -17
+    },
+    {
+      "raw": "0xfffffffffffffff0",
+      "sites": 1,
+      "mach_trap": -16
+    },
+    {
+      "raw": "0xfffffffffffffff1",
+      "sites": 1,
+      "mach_trap": -15
+    },
+    {
+      "raw": "0xfffffffffffffff2",
+      "sites": 1,
+      "mach_trap": -14
+    },
+    {
+      "raw": "0xfffffffffffffff4",
+      "sites": 1,
+      "mach_trap": -12
+    },
+    {
+      "raw": "0xfffffffffffffff6",
+      "sites": 6,
+      "mach_trap": -10
+    }
+  ],
+  "unresolved": 1,
+  "total_sites": 400,
+  "resolved": 399,
+  "dylib": "/usr/lib/system/libsystem_kernel.dylib",
+  "section": {
+    "addr": "0x18e279a5c",
+    "size": 108372
+  },
+  "dylib_bytes": 131072,
+  "mach_traps": [
+    {
+      "raw": "0xffffffffffffffa7",
+      "trap": -89
+    },
+    {
+      "raw": "0xffffffffffffffc2",
+      "trap": -62
+    },
+    {
+      "raw": "0xffffffffffffffc3",
+      "trap": -61
+    },
+    {
+      "raw": "0xffffffffffffffc4",
+      "trap": -60
+    },
+    {
+      "raw": "0xffffffffffffffc5",
+      "trap": -59
+    },
+    {
+      "raw": "0xffffffffffffffcb",
+      "trap": -53
+    },
+    {
+      "raw": "0xffffffffffffffcc",
+      "trap": -52
+    },
+    {
+      "raw": "0xffffffffffffffcd",
+      "trap": -51
+    },
+    {
+      "raw": "0xffffffffffffffcf",
+      "trap": -49
+    },
+    {
+      "raw": "0xffffffffffffffd0",
+      "trap": -48
+    },
+    {
+      "raw": "0xffffffffffffffd2",
+      "trap": -46
+    },
+    {
+      "raw": "0xffffffffffffffd3",
+      "trap": -45
+    },
+    {
+      "raw": "0xffffffffffffffd4",
+      "trap": -44
+    },
+    {
+      "raw": "0xffffffffffffffd6",
+      "trap": -42
+    },
+    {
+      "raw": "0xffffffffffffffd7",
+      "trap": -41
+    },
+    {
+      "raw": "0xffffffffffffffd9",
+      "trap": -39
+    },
+    {
+      "raw": "0xffffffffffffffda",
+      "trap": -38
+    },
+    {
+      "raw": "0xffffffffffffffdb",
+      "trap": -37
+    },
+    {
+      "raw": "0xffffffffffffffdc",
+      "trap": -36
+    },
+    {
+      "raw": "0xffffffffffffffdd",
+      "trap": -35
+    },
+    {
+      "raw": "0xffffffffffffffde",
+      "trap": -34
+    },
+    {
+      "raw": "0xffffffffffffffdf",
+      "trap": -33
+    },
+    {
+      "raw": "0xffffffffffffffe0",
+      "trap": -32
+    },
+    {
+      "raw": "0xffffffffffffffe1",
+      "trap": -31
+    },
+    {
+      "raw": "0xffffffffffffffe3",
+      "trap": -29
+    },
+    {
+      "raw": "0xffffffffffffffe4",
+      "trap": -28
+    },
+    {
+      "raw": "0xffffffffffffffe5",
+      "trap": -27
+    },
+    {
+      "raw": "0xffffffffffffffe6",
+      "trap": -26
+    },
+    {
+      "raw": "0xffffffffffffffe7",
+      "trap": -25
+    },
+    {
+      "raw": "0xffffffffffffffe8",
+      "trap": -24
+    },
+    {
+      "raw": "0xffffffffffffffe9",
+      "trap": -23
+    },
+    {
+      "raw": "0xffffffffffffffea",
+      "trap": -22
+    },
+    {
+      "raw": "0xffffffffffffffeb",
+      "trap": -21
+    },
+    {
+      "raw": "0xffffffffffffffec",
+      "trap": -20
+    },
+    {
+      "raw": "0xffffffffffffffed",
+      "trap": -19
+    },
+    {
+      "raw": "0xffffffffffffffee",
+      "trap": -18
+    },
+    {
+      "raw": "0xffffffffffffffef",
+      "trap": -17
+    },
+    {
+      "raw": "0xfffffffffffffff0",
+      "trap": -16
+    },
+    {
+      "raw": "0xfffffffffffffff1",
+      "trap": -15
+    },
+    {
+      "raw": "0xfffffffffffffff2",
+      "trap": -14
+    },
+    {
+      "raw": "0xfffffffffffffff4",
+      "trap": -12
+    },
+    {
+      "raw": "0xfffffffffffffff6",
+      "trap": -10
+    }
+  ],
+  "master_check": {
+    "master": "/home/z/my-project/work/syscalls.master",
+    "master_max": 455,
+    "named": 337,
+    "present": 337,
+    "missing": [
+      {
+        "n": 2,
+        "name": "fork"
+      },
+      {
+        "n": 3,
+        "name": "read"
+      },
+      {
+        "n": 6,
+        "name": "close"
+      },
+      {
+        "n": 10,
+        "name": "unlink"
+      },
+      {
+        "n": 18,
+        "name": "getfsstat"
+      },
+      {
+        "n": 47,
+        "name": "getgid"
+      },
+      {
+        "n": 95,
+        "name": "fsync"
+      },
+      {
+        "n": 121,
+        "name": "writev"
+      },
+      {
+        "n": 131,
+        "name": "flock"
+      },
+      {
+        "n": 157,
+        "name": "statfs"
+      },
+      {
+        "n": 158,
+        "name": "fstatfs"
+      },
+      {
+        "n": 188,
+        "name": "stat"
+      },
+      {
+        "n": 189,
+        "name": "fstat"
+      },
+      {
+        "n": 190,
+        "name": "lstat"
+      },
+      {
+        "n": 222,
+        "name": "getdirentriesattr"
+      },
+      {
+        "n": 231,
+        "name": "watchevent"
+      },
+      {
+        "n": 357,
+        "name": "getaudit_addr"
+      },
+      {
+        "n": 369,
+        "name": "kevent64"
+      },
+      {
+        "n": 442,
+        "name": "guarded_close_np"
+      }
+    ],
+    "note": "xnu-2422.115.4 master has no arm64 table; names corroborate, they do not define, the firmware numbers"
+  }
+}

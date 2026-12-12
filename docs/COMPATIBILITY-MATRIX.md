@@ -21,14 +21,22 @@ lives in `docs/TEST-REPORT-MILESTONE-1.md`.
 | HFS+ partition extraction (ZLIB/RAW/ZERO/IGNORE) | Yes | Yes, real image (8,340 chunks, 2,185,437,184 B) | **VERIFIED** |
 | LZFSE/LZMA/ADC block types | Detection only | Reported | **BLOCKED** (not present in target image; decode deferred) |
 | HFS+/HFSX volume header verification | Yes | Yes, real extracted volume | **VERIFIED** |
-| HFS+ read/mount tooling (catalog, files) | No | No | NOT STARTED |
+| HFS+ read tooling (catalog, extents, attributes) | Yes | Yes, real volume (49,142 files) | **TESTED** |
+| decmpfs type 3 (inline) expansion | Yes | Yes, real volume (37,816 files, 0 mismatches) | **TESTED** |
+| decmpfs type 4 (64 KiB block table) expansion | Yes | Yes, real volume (4,131 files, 0 mismatches) | **TESTED** |
+| Full-volume read validation | Yes | Yes, real volume (0 failures in 6.9 s) | **TESTED** |
 | Ramdisk decryption | No | No | **BLOCKED** (needs ramdisk keys; wiki down) |
 | theiphonewiki key lookup | Yes | No (wiki 504 all session) | IMPLEMENTED, NOT VERIFIED |
-| Mach-O parsing (iOS 7 arm64) | No | No | NOT STARTED (Milestone 2) |
-| dyld (iOS 7) loading | No | No | NOT STARTED (Milestone 2) |
-| dyld shared cache (iOS 7 format) handling | No | No | NOT STARTED |
-| BSD syscall layer (Darwin semantics) | No | No | NOT STARTED (upstream design exists; iOS 7 ABI pinning pending) |
-| Mach traps / Mach IPC | No | No | NOT STARTED (upstream ipc.cpp reusable as design base) |
+| Mach-O parsing (iOS 7 arm64, FAT + thin) | Yes | Yes, real binaries (57 C++ checks + 14 unit tests) | **TESTED** (host) |
+| Segment mapping plan + entry resolution | Yes | Yes, real binaries mapped on host, entry bytes match | **TESTED** (host) |
+| Mach-O execution on device | No | No | **BLOCKED** (no ARM64 Android hardware) |
+| dyld (iOS 7) analysis (entry, symbols, deps) | Yes | Yes, real `dyld` (LC_UNIXTHREAD, `__TEXT+0x1010`) | **TESTED** (host) |
+| dyld 210 start-up | No | No | **BLOCKED** (needs the trap path) |
+| dyld shared cache (iOS 7 format) reader | Yes | Yes, 702 images enumerated, `libsystem_kernel` extracted | **TESTED** (host) |
+| Syscall number recovery from firmware | Yes | Yes, 399/400 sites, 337 BSD numbers, 42 mach traps | **TESTED** (host) |
+| BSD syscall layer (Darwin semantics) | No | No | NOT STARTED (numbers pinned; handlers not written) |
+| Mach trap numbers | Partial | Recovered from `libsystem_kernel` (42 traps) | **TESTED** (recovery only) |
+| Mach traps / Mach IPC implementation | No | No | NOT STARTED (upstream ipc.cpp reusable as design base) |
 | Signals (Darwin↔Linux translation) | No | No | NOT STARTED |
 | Process/thread model for iOS 7 userspace | No | No | NOT STARTED |
 | IOKit compatibility (iOS 7 registry) | No | No | NOT STARTED |
@@ -48,12 +56,18 @@ lives in `docs/TEST-REPORT-MILESTONE-1.md`.
 | cryptography | 44.0.3 |
 | git | 2.47.3 |
 | Build config | Pure Python, no compilation step |
-| Device | N/A (host) — **no ARM64 Android hardware was available this session; nothing is marked VERIFIED on device grounds** |
+| Device | N/A (host) — **no ARM64 Android hardware was available; nothing is marked VERIFIED on device grounds** (Milestone 2 host suites: Linux x86_64, g++ 14.2.0) |
 | Permissions | N/A |
 | Logs | download.log preserved; JSON artifacts in `docs/reports/` |
 
 ## Regression rule
 
 Any change to `fwprep/` must re-run `python -m unittest discover -s tests -t .`
-(30 tests) and, when touching identification/decryption/extraction, re-run the
+(65 tests), and, when touching identification/decryption/extraction, re-run the
 real-firmware pipeline commands in `docs/TEST-REPORT-MILESTONE-1.md` §1.
+
+Any change to `macho/` must re-run `make -C macho test &&
+./macho/macho_test macho/fixtures` (57 checks) against real 11D257 fixtures
+(`macho/fetch-fixtures.sh`). Numbers quoted in the docs come from
+`docs/reports/*.json`; regenerate with `python3 scripts/gen_milestone2_docs.py
+docs/reports docs`.

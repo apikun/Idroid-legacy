@@ -1,0 +1,17 @@
+{
+  "image": "/home/z/my-project/work/rootfs-hfs.img",
+  "files": 49142,
+  "compressed": 41947,
+  "compression_types": {
+    "3": 37816,
+    "4": 4131
+  },
+  "failures": [],
+  "failure_count": 0,
+  "volume": {
+    "signature": "HX",
+    "block_size": 4096,
+    "file_count": 49142,
+    "folder_count": 21702
+  }
+}

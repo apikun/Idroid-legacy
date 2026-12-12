@@ -1,0 +1,4 @@
+mapped __TEXT           at 0x120000000 size 0x28000
+mapped __DATA           at 0x120028000 size 0x4000
+mapped __LINKEDIT       at 0x120060000 size 0xdc30
+entry pc=0x120001010 (__TEXT+0x1010) bytes match the file

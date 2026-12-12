@@ -1,0 +1,192 @@
+{
+  "summary": {
+    "files_seen": 49142,
+    "files_read": 49142,
+    "macho_files": 780,
+    "fat_files": 461,
+    "thin_files": 319,
+    "parse_errors": 0,
+    "by_filetype": {
+      "MH_EXECUTE": 303,
+      "MH_DYLINKER": 1,
+      "MH_BUNDLE": 458,
+      "MH_DYLIB": 18
+    },
+    "by_cputype": {
+      "arm64": 780
+    },
+    "entry_mechanism": {
+      "MH_EXECUTE:LC_MAIN": 303,
+      "MH_DYLINKER:LC_UNIXTHREAD": 1,
+      "MH_BUNDLE:none": 458,
+      "MH_DYLIB:none": 18
+    },
+    "with_code_signature": 780,
+    "with_dyld_info": 779,
+    "with_symtab": 780,
+    "encrypted": 0,
+    "with_lc_main": 303,
+    "with_lc_unixthread": 1,
+    "min_version": {
+      "0x70100": 581,
+      "0x70000": 199
+    },
+    "dylib_edges": {
+      "/usr/lib/libSystem.B.dylib": 778,
+      "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation": 740,
+      "/System/Library/Frameworks/Foundation.framework/Foundation": 635,
+      "/usr/lib/libobjc.A.dylib": 630,
+      "/System/Library/Frameworks/UIKit.framework/UIKit": 182,
+      "/System/Library/PrivateFrameworks/AppSupport.framework/AppSupport": 172,
+      "/usr/lib/libMobileGestalt.dylib": 171,
+      "/System/Library/Frameworks/IOKit.framework/Versions/A/IOKit": 170,
+      "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics": 161,
+      "/System/Library/Frameworks/Security.framework/Security": 132,
+      "/System/Library/PrivateFrameworks/SpringBoardServices.framework/SpringBoardServices": 116,
+      "/System/Library/PrivateFrameworks/GraphicsServices.framework/GraphicsServices": 98,
+      "/System/Library/Frameworks/Accounts.framework/Accounts": 93,
+      "/System/Library/Frameworks/MobileCoreServices.framework/MobileCoreServices": 85,
+      "/System/Library/Frameworks/SystemConfiguration.framework/SystemConfiguration": 84,
+      "/System/Library/Frameworks/QuartzCore.framework/QuartzCore": 71,
+      "/System/Library/Frameworks/CoreTelephony.framework/CoreTelephony": 69,
+      "/usr/lib/libc++.1.dylib": 64,
+      "/usr/lib/liblockdown.dylib": 61,
+      "/System/Library/PrivateFrameworks/Preferences.framework/Preferences": 60,
+      "/System/Library/Frameworks/AddressBook.framework/AddressBook": 59,
+      "/System/Library/PrivateFrameworks/ManagedConfiguration.framework/ManagedConfiguration": 57,
+      "/System/Library/PrivateFrameworks/DataMigration.framework/DataMigration": 55,
+      "/System/Library/PrivateFrameworks/AggregateDictionary.framework/AggregateDictionary": 51,
+      "/System/Library/PrivateFrameworks/SAObjects.framework/SAObjects": 48,
+      "/System/Library/Frameworks/CoreLocation.framework/CoreLocation": 45,
+      "/System/Library/Frameworks/CFNetwork.framework/CFNetwork": 43,
+      "/System/Library/PrivateFrameworks/BackBoardServices.framework/BackBoardServices": 41,
+      "/System/Library/PrivateFrameworks/MobileInstallation.framework/MobileInstallation": 39,
+      "/System/Library/PrivateFrameworks/PowerlogLoggerSupport.framework/PowerlogLoggerSupport": 39,
+      "/System/Library/PrivateFrameworks/AssistantServices.framework/AssistantServices": 37,
+      "/System/Library/PrivateFrameworks/StoreServices.framework/StoreServices": 36,
+      "/System/Library/PrivateFrameworks/AppleAccount.framework/AppleAccount": 36,
+      "/usr/lib/libbsm.0.dylib": 34,
+      "/System/Library/PrivateFrameworks/CrashReporterSupport.framework/CrashReporterSupport": 33,
+      "/System/Library/PrivateFrameworks/MobileKeyBag.framework/MobileKeyBag": 32,
+      "/System/Library/Frameworks/AVFoundation.framework/AVFoundation": 31,
+      "/System/Library/Frameworks/ImageIO.framework/ImageIO": 31,
+      "/System/Library/PrivateFrameworks/AccountsDaemon.framework/AccountsDaemon": 30,
+      "/usr/lib/libsqlite3.dylib": 29
+    },
+    "errors": [],
+    "notables": {
+      "/usr/lib/dyld": {
+        "file_size": 482352,
+        "filetype": "MH_DYLINKER",
+        "cputype": "0x100000c",
+        "ncmds": 14,
+        "entry": {
+          "kind": "LC_UNIXTHREAD",
+          "cmdsize": 288,
+          "thread_words": 70
+        },
+        "segments": [
+          {
+            "name": "__TEXT",
+            "vmaddr": "0x120000000",
+            "vmsize": 163840,
+            "fileoff": 0,
+            "filesize": 163840
+          },
+          {
+            "name": "__DATA",
+            "vmaddr": "0x120028000",
+            "vmsize": 229376,
+            "fileoff": 163840,
+            "filesize": 16384
+          },
+          {
+            "name": "__LINKEDIT",
+            "vmaddr": "0x120060000",
+            "vmsize": 57344,
+            "fileoff": 180224,
+            "filesize": 56368
+          }
+        ],
+        "dylibs": 0,
+        "symtab": {
+          "symoff": 186208,
+          "nsyms": 929,
+          "stroff": 201080,
+          "strsize": 34176
+        },
+        "code_signature": {
+          "dataoff": 235264,
+          "datasize": 1328
+        },
+        "encryption": null,
+        "dyld_info": false,
+        "version_min": {
+          "platform": "iphoneos",
+          "version": 459008,
+          "sdk": 459008
+        }
+      },
+      "/System/Library/CoreServices/SpringBoard.app/SpringBoard": {
+        "file_size": 5332672,
+        "filetype": "MH_EXECUTE",
+        "cputype": "0x100000c",
+        "ncmds": 120,
+        "entry": {
+          "kind": "LC_MAIN",
+          "entryoff": 20068,
+          "stacksize": 0
+        },
+        "segments": [
+          {
+            "name": "__PAGEZERO",
+            "vmaddr": "0x0",
+            "vmsize": 4294967296,
+            "fileoff": 0,
+            "filesize": 0
+          },
+          {
+            "name": "__TEXT",
+            "vmaddr": "0x100000000",
+            "vmsize": 3751936,
+            "fileoff": 0,
+            "filesize": 3751936
+          },
+          {
+            "name": "__DATA",
+            "vmaddr": "0x100394000",
+            "vmsize": 1310720,
+            "fileoff": 3751936,
+            "filesize": 1294336
+          },
+          {
+            "name": "__LINKEDIT",
+            "vmaddr": "0x1004d4000",
+            "vmsize": 303104,
+            "fileoff": 5046272,
+            "filesize": 286400
+          }
+        ],
+        "dylibs": 104,
+        "symtab": {
+          "symoff": 5194144,
+          "nsyms": 2008,
+          "stroff": 5236168,
+          "strsize": 63584
+        },
+        "code_signature": {
+          "dataoff": 5299760,
+          "datasize": 32912
+        },
+        "encryption": null,
+        "dyld_info": true,
+        "version_min": {
+          "platform": "iphoneos",
+          "version": 459008,
+          "sdk": 459008
+        }
+      }
+    }
+  },
+  "source": "HFS+ volume walk"
+}

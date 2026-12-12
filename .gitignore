@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 *.part
 .DS_Store
+
+# Mach-O loader build outputs and Apple firmware fixtures (never committed)
+macho/macho_tool
+macho/macho_test
+macho/macho_test_asan
+macho/fixtures/
