@@ -14,6 +14,10 @@
 // License: GPL-3.0 (to match upstream tiann/iDroid).
 #include "ik_kernel.h"
 
+#include <chrono>
+#include <condition_variable>
+#include <map>
+
 #include <cstring>
 
 #include <pthread.h>
@@ -220,10 +224,26 @@ int ik_host_signal_c(Thread* kt, int sig, void* siginfo, void* ucontext) {
     uint32_t insn = 0;
     ik_read(pc, &insn, 4);
     if (getenv("IK_DEBUG"))
-        fprintf(stderr, "[ik] trap sig=%d pc=%llx insn=%08x sp=%llx x19=%llx far=%llx\n", sig,
+        fprintf(stderr,
+                "[ik] trap sig=%d pc=%llx insn=%08x sp=%llx x0=%llx x19=%llx x11=%llx x21=%llx far=%llx lr=%llx\n",
+                sig,
                 (unsigned long long)pc, insn, (unsigned long long)ld64(u + kUcSp),
+                (unsigned long long)ld64(u + kUcRegs + 0 * 8),
                 (unsigned long long)ld64(u + kUcRegs + 19 * 8),
-                (unsigned long long)ld64(u + 8));
+                (unsigned long long)ld64(u + kUcRegs + 11 * 8),
+                (unsigned long long)ld64(u + kUcRegs + 21 * 8),
+                (unsigned long long)ld64((const uint8_t*)siginfo + 16),
+                (unsigned long long)ld64(u + kUcRegs + 30 * 8));
+    if (getenv("IK_DEBUG") && ((sig == 5 && insn != 0xd4201000u) || sig == 11)) {
+        // stack dump for post-mortem: look for return addresses near sp
+        const uint64_t spv = ld64(u + kUcSp);
+        for (int i = 0; i < 40; ++i) {
+            uint64_t v = 0;
+            ik_read(spv + 8 * i, &v, 8);
+            if (v >= 0x100000000ull && v < 0x400000000ull && (i & 1) == 1)
+                fprintf(stderr, "[ik] stack[%d] = %llx\n", i, (unsigned long long)v);
+        }
+    }
     if (sig == 5 /* Linux SIGTRAP */ && insn == 0xd4201000u) {
         // Exception-path syscall: `brk #0x80` replaced an svc out of branch range.
         GuestFrame f{};
@@ -262,6 +282,56 @@ int ik_host_signal_c(Thread* kt, int sig, void* siginfo, void* ucontext) {
 }
 
 // ---- thread and signal syscalls -----------------------------------------
+
+// ---- psynch: the pthread synchronization mailbox (Milestone 6) -----------
+//
+// xnu's pthread_synch.c implements the psynch_* calls as kernel-side wait
+// queues keyed by the guest synchronization-object address; the guest's CAS
+// owns the generation word and the kernel only blocks and wakes (protocol
+// measured from libpthread-105.1.4: kern/synch_internal.h for the bit layout,
+// src/pthread_mutex.c __mtx_droplock / __mtx_updatebits and
+// src/pthread_cond.c for the return conventions). ikernel reproduces that
+// contract with one host mutex/condvar pair per guest address:
+//
+//  - psynch_mutexwait blocks until the next mutexdrop for the same address
+//    and returns its mgen (never -1; libpthread's __mtx_updatebits then CASes
+//    the guest word, which the dropping thread already updated);
+//  - psynch_mutexdrop records the drop generation and wakes one waiter
+//    (firstfit handoff), returning the same generation (no PTH_RWL_PBIT);
+//  - psynch_cvwait returns 0 when woken, or -1 with errno ETIMEDOUT through
+//    the standard BSD error path when the (sec, nsec) timeout expires
+//    (libsystem_kernel's wrapper converts that to -1 + errno for libpthread);
+//  - psynch_cvsignal wakes one waiter, psynch_cvbroad wakes all, and
+//    psynch_cvclrprepost is a no-op because ikernel never sets prepost bits;
+//  - psynch_rw_* keep a kernel-side reader count and writer flag.
+//
+// Documented simplification: a blocked guest thread is not interruptible by
+// a pending guest signal (xnu aborts psynch waits on EINTR; no real consumer
+// in the tested workloads relies on it).
+namespace {
+struct SyncObj {
+    std::mutex mu;
+    std::condition_variable cv;
+    uint64_t drop_gen = 0;      // mutex: mgen of the last drop
+    bool dropped = false;       // mutex: a drop is pending for the next waiter
+    int waiters = 0;
+    int readers = 0;            // rwlock state
+    bool writer = false;
+};
+
+SyncObj* sync_obj(uint64_t addr) {
+    static std::mutex map_mu;
+    static std::map<uint64_t, SyncObj*> objs;
+    std::lock_guard<std::mutex> lk(map_mu);
+    auto it = objs.find(addr);
+    if (it != objs.end()) return it->second;
+    SyncObj* s = new SyncObj();
+    objs[addr] = s;
+    return s;
+}
+constexpr uint64_t kPthreadInc = 0x100;   // PTHRW_INC (libpthread-105.1.4 kern/synch_internal.h)
+
+}  // namespace
 
 uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a2,
                        uint64_t a3, uint64_t a4, uint64_t a5) {
@@ -345,13 +415,17 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
         if (a1 == 0) return 0;
         ik_post_signal(kt, (int)a1);
         return 0;
-    case 328: {  // __pthread_kill(thread_id, sig)
+    case 328: {  // __pthread_kill(thread_port_or_tid, sig)
+        // The real libpthread passes the thread's port NAME (thread_self_trap
+        // mints a send right to the thread's kernel port), not the tid, so
+        // both forms resolve.
         Thread* target = kt;
         if (a0 && a0 != kt->tid) {
             std::lock_guard<std::mutex> lock(p.threads_mu);
             target = nullptr;
+            const uint32_t want = p.ipc.port_id((uint32_t)a0);
             for (Thread* t : p.threads)
-                if (t->tid == a0) target = t;
+                if (t->tid == a0 || (want && t->kport == want)) target = t;
         }
         if (!target) return ik_fail(kt, D_ESRCH);
         if (a1 == 0) return 0;
@@ -403,6 +477,12 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
             kt2->tid = p.next_thread_id++;
             p.threads.push_back(kt2);
         }
+        // Darwin self convention (measured from the real cerror): the TLS
+        // self pointer & ~7 selects the pthread block and [self+8] holds the
+        // errno pointer. libpthread fills the real struct during init; until
+        // then the kernel provides a working slot.
+        *(uint64_t*)(pthread + 0) = pthread + 0x80;    // secondary self pointer
+        *(uint64_t*)(pthread + 8) = pthread + 0x100;   // errno int
         Start* st = new Start{kt2, pthread, {pthread, kt2->kport, a0, a1, stacksize, a4}};
         if (pthread_create(&kt2->host, nullptr, thread_host, st) != 0) {
             delete kt2;
@@ -442,10 +522,105 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
     case 372:   // thread_selfid
         return kt->tid;
     case 368:   // workq_kernreturn
-    case 334: case 423:   // __semwait_signal
+        p.n_unimplemented++;
+        return ik_fail(kt, D_ENOTSUP);
+    case 334: case 423: {   // __semwait_signal(cond_sem, mutex_sem, timeout, relative, sec, nsec)
+        // The real kernel treats cond_sem == 0 (and mutex_sem == 0) as a pure
+        // timed sleep: libsystem's usleep(10000) compiles to exactly that call
+        // (measured in the running 11D257 libsystem_c), and it must return 0 —
+        // the caller treats any failure as fatal.
+        if (a0 == 0 && a1 == 0) {
+            struct { long sec, nsec; } ts{(long)a4, (long)a5};
+            lx::sys2(lx::nanosleep, (long)&ts, 0);
+            return 0;
+        }
+        return ik_fail(kt, D_ENOTSUP);
+    }
     case 362: case 363:   // kqueue, kevent
-    case 301: case 302: case 303: case 304: case 305: case 306:
-    case 307: case 308: case 309: case 310: case 311: case 312:   // psynch_*
+    case 301: {   // psynch_mutexwait(mutex, mgen, ugen, tid, flags)
+        SyncObj* s = sync_obj(a0);
+        uint64_t ret;
+        {
+            std::unique_lock<std::mutex> lk(s->mu);
+            if (s->dropped) {
+                // The drop raced ahead of the wait: the mutex word is free.
+                s->dropped = false;
+            } else {
+                s->waiters++;
+                s->cv.wait(lk);
+                s->waiters--;
+            }
+            ret = s->drop_gen;
+        }
+        return ret ? ret : 1;   // never -1: updatebits does the rest in user memory
+    }
+    case 302: {   // psynch_mutexdrop(mutex, mgen, ugen, tid, flags)
+        SyncObj* s = sync_obj(a0);
+        {
+            std::lock_guard<std::mutex> lk(s->mu);
+            s->drop_gen = a1;
+            s->dropped = true;
+        }
+        s->cv.notify_one();     // firstfit handoff
+        return a1;              // updateval: no PTH_RWL_PBIT
+    }
+    case 303: {   // psynch_cvbroad(cv, cvlsgen, cvudgen, flags, mutex, mugen, tid)
+        SyncObj* s = sync_obj(a0);
+        s->cv.notify_all();
+        return 0;
+    }
+    case 304: {   // psynch_cvsignal(cv, cvlsgen, cvugen, thread_port, mutex, mugen, tid, flags)
+        SyncObj* s = sync_obj(a0);
+        s->cv.notify_one();
+        return 0;
+    }
+    case 305: {   // psynch_cvwait(cv, cvlsgen, cvugen, mutex, mugen, flags, sec, nsec)
+        // 8 arguments: x6/x7 are read straight from the frame (ik_dispatch
+        // passes six).
+        const uint64_t sec = kt->frame->x[6], nsec = kt->frame->x[7];
+        SyncObj* s = sync_obj(a0);
+        std::unique_lock<std::mutex> lk(s->mu);
+        if (sec == 0 && nsec == 0) {
+            s->cv.wait(lk);      // pthread_cond_wait: no deadline
+            return 0;
+        }
+        const auto ns = std::chrono::nanoseconds((long long)sec * 1000000000ll + (long long)(int32_t)nsec);
+        if (s->cv.wait_for(lk, ns) == std::cv_status::timeout)
+            return ik_fail(kt, D_ETIMEDOUT);   // libpthread reads -1 + errno
+        return 0;
+    }
+    case 306: {   // psynch_rw_rdlock(rwlock, lgenval, ugenval, rw_wc, flags)
+        SyncObj* s = sync_obj(a0);
+        std::unique_lock<std::mutex> lk(s->mu);
+        s->cv.wait(lk, [&] { return !s->writer; });
+        s->readers++;
+        return (a1 + kPthreadInc) & ~0x43ull;   // count+1, kernel bits clear
+    }
+    case 307: {   // psynch_rw_wrlock(rwlock, lgenval, ugenval, rw_wc, flags)
+        SyncObj* s = sync_obj(a0);
+        std::unique_lock<std::mutex> lk(s->mu);
+        s->cv.wait(lk, [&] { return !s->writer && s->readers == 0; });
+        s->writer = true;
+        return (a1 + kPthreadInc) | 0x02ull;    // EBIT: exclusive held
+    }
+    case 308: case 309: {   // psynch_rw_unlock / unlock2(rwlock, lgenval, ugenval, rw_wc, flags)
+        SyncObj* s = sync_obj(a0);
+        uint64_t ret;
+        {
+            std::lock_guard<std::mutex> lk(s->mu);
+            if (s->writer) {
+                s->writer = false;
+            } else if (s->readers > 0) {
+                s->readers--;
+            }
+            ret = (a1 + kPthreadInc) & ~0x43ull;
+        }
+        s->cv.notify_all();
+        return ret;
+    }
+    case 312:   // psynch_cvclrprepost(cv, ...): ikernel never sets prepost bits
+        return 0;
+    case 310: case 311:   // psynch_condalert / psynch_? (unused by the tested consumers)
         p.n_unimplemented++;
         return ik_fail(kt, D_ENOTSUP);
     default:

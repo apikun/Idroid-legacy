@@ -64,8 +64,9 @@ bool NameSpace::send(uint32_t name, const std::vector<uint8_t>& msg, int timeout
         *result = abi::MACH_SEND_INVALID_DEST;
         if (it == names_.end()) return false;
         const Right r = it->second;
-        if (r.type != D_MACH_PORT_RIGHT_SEND && r.type != D_MACH_PORT_RIGHT_SEND_ONCE)
-            return false;
+        if (r.type != D_MACH_PORT_RIGHT_SEND && r.type != D_MACH_PORT_RIGHT_SEND_ONCE &&
+            r.type != D_MACH_PORT_RIGHT_RECEIVE)
+            return false;   // RECEIVE also accepted: an implicit send right, as in xnu
         auto pit = ports_.find(r.port);
         if (pit == ports_.end()) return false;
         Port* p = &pit->second;
@@ -130,10 +131,15 @@ int NameSpace::receive(uint32_t name, std::vector<uint8_t>* msg, int timeout_ms,
                           std::chrono::milliseconds(timeout_ms > 0 ? timeout_ms : 0);
     for (;;) {
         auto it = names_.find(name);
-        if (it == names_.end()) return abi::MACH_RCV_INVALID_NAME;
-        const uint32_t kind = it->second.type;
-        if (kind != D_MACH_PORT_RIGHT_RECEIVE && kind != D_MACH_PORT_RIGHT_PORT_SET)
+        if (it == names_.end()) {
+            if (getenv("IK_DEBUG")) fprintf(stderr, "[ik] rcv %x: no such name\n", name);
             return abi::MACH_RCV_INVALID_NAME;
+        }
+        const uint32_t kind = it->second.type;
+        if (kind != D_MACH_PORT_RIGHT_RECEIVE && kind != D_MACH_PORT_RIGHT_PORT_SET) {
+            if (getenv("IK_DEBUG")) fprintf(stderr, "[ik] rcv %x: wrong type %u\n", name, kind);
+            return abi::MACH_RCV_INVALID_NAME;
+        }
         auto pit = ports_.find(it->second.port);
         if (pit == ports_.end()) return abi::MACH_RCV_INVALID_NAME;
         Port* p = &pit->second;

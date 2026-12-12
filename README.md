@@ -13,12 +13,14 @@ kernel) provides Darwin interfaces over Android's Linux kernel.
 loader core, dyld + shared-cache reader, syscall-number recovery) are
 **IMPLEMENTED / TESTED / VERIFIED** against the real firmware. Milestones 3–4
 (the ikernel core: BSD syscall layer, signals, thread contract, Mach IPC and
-the dyld contract) are **IMPLEMENTED and TESTED under `qemu-aarch64`** — four
-guest tests pass and the **real iOS 7.1.2 dyld** executes ~125 KB of its own
-code through the kernel (Mach traps, /dev/random I/O, its own stderr
-diagnostics); the dyld cache-entry boot path is the remaining M4 piece. See
-[docs/ARCHITECTURE-MILESTONE-3-4.md](docs/ARCHITECTURE-MILESTONE-3-4.md),
-[docs/TEST-REPORT-MILESTONE-3-4.md](docs/TEST-REPORT-MILESTONE-3-4.md) and
+the dyld contract) are **IMPLEMENTED and TESTED under `qemu-aarch64`**.
+Milestones 5–6: the kernel boots **real iOS 7.1.2 apps through the real
+dyld-210 and the real shared cache** (`mount` full link-edit + initializers,
+`launchctl` 37-image cache-resident graph), and the **psynch pthread
+synchronization family is implemented** (mutex handoff, condition variables,
+rw locks) with a contended two-thread guest test passing. See
+[docs/ARCHITECTURE-MILESTONE-5-6.md](docs/ARCHITECTURE-MILESTONE-5-6.md),
+[docs/TEST-REPORT-MILESTONE-5-6.md](docs/TEST-REPORT-MILESTONE-5-6.md) and
 [docs/COMPATIBILITY-MATRIX.md](docs/COMPATIBILITY-MATRIX.md).
 
 ## What is proven so far (all against the real 11D257 IPSW)

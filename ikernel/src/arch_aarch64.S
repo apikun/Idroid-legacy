@@ -37,7 +37,11 @@ ik_enter_thread:
     ldp     x8, x9, [x3, #32]
     mov     x11, x1
     mov     x18, x0
-    msr     tpidr_el0, xzr
+    // x4 still holds regs[0] = the new pthread block; the real 11D257
+    // libpthread reads the self pointer from the TLS register (tpidrro_el0,
+    // redirected to tpidr_el0 by patch_sites), so the child enters with the
+    // self pointer already installed.
+    msr     tpidr_el0, x4
     mov     sp, x2
     strb    wzr, [x18, #IK_THREAD_IN_KERNEL]
     mov     x0, x4

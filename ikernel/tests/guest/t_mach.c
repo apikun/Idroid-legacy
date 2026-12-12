@@ -68,7 +68,13 @@ __attribute__((used, noinline)) void start(void) {
     unsigned sem = 0;
     if (TRAP(-24, 0, 0x80000000u, 0, (long)&sem, 0, 0) != 0 || !sem) die("construct", 21);
     if (TRAP(-33, sem, 0, 0, 0, 0, 0) != 0) die("sem_signal", 22);
-    if (TRAP(-35, sem, 0, 0, 0, 0, 0) != 0) die("sem_wait", 23);
+    if (TRAP(-36, sem, 0, 0, 0, 0, 0) != 0) die("sem_wait", 23);   // xnu-2422.115.4: -36 = wait
+    // 6b. wait_signal pair: prime sem2 with one count, then trap -37 waits on
+    // sem2 while signaling sem (the extra count on sem is harmless).
+    unsigned sem2 = 0;
+    if (TRAP(-24, 0, 0x80000000u, 0, (long)&sem2, 0, 0) != 0 || !sem2) die("construct2", 231);
+    if (TRAP(-33, sem2, 0, 0, 0, 0, 0) != 0) die("prime", 232);
+    if (TRAP(-37, sem2, sem, 0, 0, 0, 0) != 0) die("wait_signal", 233);
 
     // 7. timebase: A7 ratio 125/3 per the M4 assumption.
     unsigned tb[2] = {0, 0};

@@ -227,7 +227,7 @@ uint64_t ik_dispatch(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a2,
     if (nr < 0 && nr >= -128) {
         kind = "trap";
         ret = ik_mach(kt, (int)nr, a0, a1, a2, a3, a4, a5);
-    } else if (nr > 0 && nr < 512) {
+    } else if (nr >= 0 && nr < 512) {   // 0 = the indirect syscall syscall(nr, ...)
         kind = "bsd";
         ret = ik_bsd(kt, nr, a0, a1, a2, a3, a4, a5);
     } else {
@@ -241,7 +241,26 @@ uint64_t ik_dispatch(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a2,
 
 void ik_syscall_from_frame(Thread* kt) {
     GuestFrame* f = kt->frame;
-    const long nr = (long)f->x[16];
+    // The hidden arm64 thread_set_tsd_base syscall: the real libsystem_kernel
+    // stub issues `mov w16, #0x80000000; svc #0x80` (measured at
+    // libsystem_pthread+0x153c, called from _pthread_set_self). The w16 value
+    // must NOT be sign-extended, so it is matched here before the mach-trap
+    // normalization below. xnu writes tpidrro_el0; ikernel stores the guest
+    // self pointer in kt->guest_tp, which ik_host_signal_entry reloads into
+    // tpidr_el0 on every resume.
+    if ((uint32_t)f->x[16] == 0x80000000) {
+        kt->guest_tp = f->x[0];
+        kt->err = 0;
+        f->x[0] = 0;
+        f->nzcv &= ~(1ull << 29);
+        ik_trace(kt, "bsd", 0x80000000, f->x, 6, 0, 0);
+        ik_check_signals(kt);
+        return;
+    }
+    // The guest ABI writes the number into w16: negative (Mach trap) numbers
+    // must be sign-extended from 32 bits, not zero-extended (the real
+    // libsystem_kernel uses mov w16, #-3 for the mach_absolute_time fallback).
+    const long nr = (long)(int32_t)f->x[16];
     const uint64_t ret = ik_dispatch(kt, nr, f->x[0], f->x[1], f->x[2], f->x[3], f->x[4], f->x[5]);
     // sigreturn and signal delivery rewrite the frame itself; otherwise the
     // result (or the positive errno) goes to x0 and pending signals run.

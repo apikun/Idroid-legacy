@@ -4,7 +4,7 @@
 set -e
 cd "$(dirname "$0")/.."
 mkdir -p ikernel/tests/guest/bin
-for g in t_probe t_mach t_signal t_thread; do
+for g in t_probe t_mach t_signal t_thread t_pthread; do
     python3 -m ziglang cc -target aarch64-macos -nostdlib -O1 -fno-stack-protector \
         -Wl,-e,_start -Wl,-undefined,dynamic_lookup \
         -o "ikernel/tests/guest/bin/$g" "ikernel/tests/guest/$g.c"

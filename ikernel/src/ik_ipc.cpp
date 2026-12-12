@@ -264,6 +264,13 @@ bool NameSpace::lookup(uint32_t name, Right* right) const {
     return true;
 }
 
+uint32_t NameSpace::port_id(uint32_t name) const {
+    std::lock_guard<std::mutex> lock(mu_);
+    auto it = names_.find(name);
+    if (it == names_.end() || it->second.type == kRightNone) return 0;
+    return it->second.port;
+}
+
 uint32_t NameSpace::type(uint32_t name) const {
     std::lock_guard<std::mutex> lock(mu_);
     auto it = names_.find(name);

@@ -248,6 +248,7 @@ public:
 
     bool lookup(uint32_t name, Right* right) const;
     uint32_t type(uint32_t name) const;                   // MACH_PORT_TYPE_* mask
+    uint32_t port_id(uint32_t name) const;                // internal port behind a name, 0 = none
     int refs(uint32_t name) const;                        // user refs of this name's right
     bool deallocate(uint32_t name);                       // one user reference
     bool destroy(uint32_t name);                          // every right on the port

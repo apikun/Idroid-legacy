@@ -42,7 +42,15 @@ lives in `docs/TEST-REPORT-MILESTONE-1.md`.
 | Mach trap numbers | Partial | 42 recovered; -26/-28/-24 exercised by real dyld | **TESTED** (recovery + dyld run; rest unverified) |
 | Mach traps / Mach IPC (ports, messages, semaphores, sets) | Yes | Yes, host unit test (19 checks) + `t_mach` guest test | **TESTED** (host + qemu) |
 | dyld shared-cache mapping (dyld_v1 3 mappings) | Yes | Yes, kernel maps 0x180000000…; header verified | **TESTED** (qemu) |
-| dyld 210 start-up | Partial | Real dyld executes ~125 KB, 14 kernel calls, prints its own diagnostics; halts (no LC_DYLD_INFO in test mode) | **IN PROGRESS** (cache-entry boot path missing) |
+| dyld 210 start-up | Yes | Real dyld + real shared cache boot real apps: mount full link-edit + libSystem initializers; launchctl 37-image cache-resident graph | **IN PROGRESS** (dyld cache re-reference + one libSystem-init heap corruption remain) |
+| sysctl (202) | Yes | Real libpthread usrstack query + dyld safeboot/boottime through the kernel | **TESTED** (qemu) |
+| thread_set_tsd_base (hidden 0x80000000) | Yes | Real libpthread _pthread_set_self through the kernel | **TESTED** (qemu) |
+| MIG host_info (both flavors), io_master, clock_service, page_size | Yes | Real libpthread/libSystem RPCs answered (HOST_PRIORITY_INFO from xnu-2422 host.c) | **TESTED** (qemu) |
+| task.defs MIG semaphore_create (3418) | Yes | Real libSystem initializer creates its semaphore via MIG | **TESTED** (qemu) |
+| psynch mutex (301/302) | Yes | Contended handoff between two real guest threads (t_pthread) | **TESTED** (qemu) |
+| psynch cond (303/304/305/312) | Yes | Infinite + timed (ETIMEDOUT) waits, signal wake (t_pthread) | **TESTED** (qemu) |
+| psynch rw locks (306/307/308/309) | Yes | Writer + reader passes (t_pthread); generation returns simplified | **TESTED** (qemu, simplified) |
+| workq_kernreturn (368) | Stub | Real libdispatch not yet exercised | **IN PROGRESS** |
 | launchd-facing Mach messages / bootstrap | No | No | NOT STARTED |
 | Mach-O execution on device | No | No | **BLOCKED** (no ARM64 Android hardware) |
 | Process/thread model for iOS 7 userspace | No | No | NOT STARTED |

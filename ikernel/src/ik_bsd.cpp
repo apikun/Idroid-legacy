@@ -4,6 +4,8 @@
 // License: GPL-3.0 (to match upstream tiann/iDroid).
 #include "ik_kernel.h"
 
+#include <cstring>
+
 #include "ik_lx.h"
 
 namespace idroid {
@@ -35,6 +37,13 @@ uint64_t ik_bsd(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a2, uint
     Process& p = *kt->proc;
     long r;
     switch (nr) {
+    case 0: {  // indirect syscall: syscall(nr, arg...) — xnu-2422 syscalls.master:0.
+               // The real dyld reaches shared_region_check_np(294) and
+               // shared_region_map_and_slide_np(438) through libc's syscall().
+        const long real = (long)(int32_t)a0;
+        if (real <= 0) return ik_fail(kt, D_EINVAL);
+        return ik_bsd(kt, real, a1, a2, a3, a4, a5, 0);
+    }
     case 20: case 81: return (uint64_t)p.pid;            // getpid, getpgrp
     case 39: return (uint64_t)p.ppid;                    // getppid
     case 24: return p.uid;                               // getuid
@@ -72,24 +81,133 @@ uint64_t ik_bsd(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a2, uint
         if (r < 0) return ik_fail(kt, to_errno(r));
         p.regions.remove(a0, a1);
         return 0;
-    case 74:   // mprotect
+    case 74:   // mprotect — returns inline: the tail below is only for mmap
         r = lx::sys3(lx::mprotect, (long)a0, (long)a1, (long)(a2 & 7));
-        break;
+        if (r < 0) return ik_fail(kt, to_errno(r));
+        return (uint64_t)r;
     case 75: {  // madvise: NORMAL..DONTNEED keep their numbers
         int advice = (int)a2;
         if (advice > 4) advice = 0;
         r = lx::sys3(lx::madvise, (long)a0, (long)a1, advice);
-        break;
+        if (r < 0) return ik_fail(kt, to_errno(r));
+        return (uint64_t)r;
     }
     case 65:   // msync
     case 405:
         if ((a2 & 2) && !(a2 & D_MS_SYNC)) return ik_fail(kt, D_EINVAL);
         r = lx::sys3(lx::msync, (long)a0, (long)a1, (a2 & D_MS_SYNC) ? 4 : 1);
-        break;
+        if (r < 0) return ik_fail(kt, to_errno(r));
+        return (uint64_t)r;
+    case 202: {  // __sysctl(name, namelen, old, oldlenp, new, newlen)
+        // Constants from xnu-2422.115.4 bsd/sys/sysctl.h. libpthread's
+        // __pthread_init reads {CTL_KERN, KERN_USRSTACK64} (pthread.c:1571)
+        // for the main-thread stack address; dyld reads kern.safeboot and
+        // kern.boottime (dyld.cpp:2969/2976). Unimplemented mibs return the
+        // ENOSYS the previous milestone answered, which every caller so far
+        // treats as "unsupported, use defaults".
+        int32_t mib[4] = {0, 0, 0, 0};
+        const uint64_t n = a1 < 4 ? a1 : 4;
+        if (!n || !ik_read(a0, mib, (size_t)n * 4)) return ik_fail(kt, D_EFAULT);
+        const char* str = nullptr;
+        uint64_t num64 = 0;
+        uint32_t num32 = 0;
+        uint32_t len = 0;
+        enum { K_STR, K_64, K_32 } kind = K_32;
+        if (mib[0] == 1) {   // CTL_KERN
+            switch (mib[1]) {
+            case 1:  str = "Darwin"; kind = K_STR; break;                       // KERN_OSTYPE
+            case 2:  str = "13.4.0"; kind = K_STR; break;                       // KERN_OSRELEASE
+            case 4:  str = "Darwin Kernel Version 13.4.0: root:xnu-2422.115.4~1/RELEASE_ARM64_S5L8960X (ikernel)"; kind = K_STR; break;  // KERN_VERSION
+            case 21: num64 = 0; len = 8; kind = K_64; break;                    // KERN_BOOTTIME: synthetic {0,0}
+            case 59: num64 = 0x170000000ull; len = 8; kind = K_64; break;       // KERN_USRSTACK64 = kStackTop (ik_world.cpp)
+            case 66: num32 = 0; len = 4; break;                                 // KERN_SAFEBOOT
+            default: return ik_fail(kt, 78 /* ENOSYS, tolerated by callers */);
+            }
+        } else if (mib[0] == 6) {   // CTL_HW
+            switch (mib[1]) {
+            case 1:  str = "iPhone6,1"; kind = K_STR; break;                    // HW_MACHINE
+            case 3:  num32 = 1; len = 4; break;                                 // HW_NCPU (matches host_info max_cpus)
+            case 4:  num32 = 1234; len = 4; break;                              // HW_BYTEORDER
+            case 7:  num32 = 4096; len = 4; break;                              // HW_PAGESIZE
+            case 24: num64 = 0x40000000ull; len = 8; kind = K_64; break;        // HW_MEMSIZE (matches host_info)
+            default: return ik_fail(kt, 78);
+            }
+        } else {
+            return ik_fail(kt, 78);
+        }
+        if (kind == K_STR) {
+            static char buf[160];
+            size_t i = 0;
+            for (; str[i] && i < sizeof(buf) - 1; ++i) buf[i] = str[i];
+            buf[i] = 0;
+            len = (uint32_t)(i + 1);
+            if (a2 && !ik_write(a2, buf, len)) return ik_fail(kt, D_EFAULT);
+        } else if (kind == K_64) {
+            if (a2 && !ik_write(a2, &num64, 8)) return ik_fail(kt, D_EFAULT);
+        } else {
+            if (a2 && !ik_write(a2, &num32, 4)) return ik_fail(kt, D_EFAULT);
+        }
+        if (a3 && !ik_write(a3, &len, 4)) return ik_fail(kt, D_EFAULT);
+        return 0;
+    }
+    case 0x80000000: {  // arm64 thread_set_tsd_base(ptr): the hidden syscall
+        // the real libsystem_kernel stub issues with `mov w16, #0x80000000;
+        // svc #0x80` (libsystem_pthread calls it from _pthread_set_self).
+        // xnu writes tpidrro_el0; ikernel keeps the guest self pointer in
+        // tpidr_el0 (patch_sites redirects the reads) and ik_host_signal_entry
+        // reloads kt->guest_tp into tpidr_el0 on every resume, so the new
+        // base takes effect when the guest continues.
+        kt->guest_tp = a0;
+        return 0;
+    }
     case 294: {  // shared_region_check_np(uintptr_t *addr)
         const uint64_t base = p.cache_base;
         if (a0 && !ik_write(a0, &base, 8)) return ik_fail(kt, D_EFAULT);
         return 0;
+    }
+    case 347: {  // getfsstat64(buf, bufsize, flags)
+        // One record: the real root mount of the 11D257 volume. Every number
+        // comes from the measured HFS+ volume header (fwprep extract report:
+        // 4096-byte blocks, 533554 blocks, 49142 files, journaled). The
+        // struct layout follows xnu-2422.115.4 bsd/sys/mount.h
+        // __DARWIN_STRUCT_STATFS64 (2168 bytes); the flags are MNT_LOCAL |
+        // MNT_ROOTFS | MNT_JOURNALED from the same header.
+        struct DarwinStatfs64 {
+            uint32_t f_bsize;
+            int32_t f_iosize;
+            uint64_t f_blocks, f_bfree, f_bavail, f_files, f_ffree;
+            uint32_t f_fsid[2];
+            uint32_t f_owner;
+            uint32_t f_type;
+            uint32_t f_flags;
+            uint32_t f_fssubtype;
+            char f_fstypename[16];
+            char f_mntonname[1024];
+            char f_mntfromname[1024];
+            uint32_t f_reserved[8];
+        };
+        static_assert(sizeof(DarwinStatfs64) == 2168, "statfs64 layout");
+        if (!a0) return 1;   // xnu: NULL buf asks for the mount count
+        if (a1 < sizeof(DarwinStatfs64)) return 0;   // nothing fits
+        DarwinStatfs64 s{};
+        s.f_bsize = 4096;
+        s.f_iosize = 4096;
+        s.f_blocks = 533554;
+        s.f_bfree = 0;
+        s.f_bavail = 0;
+        s.f_files = 49142;
+        s.f_ffree = 0;
+        s.f_fsid[0] = 0;
+        s.f_fsid[1] = 0;
+        s.f_owner = 0;
+        s.f_type = 0;
+        s.f_flags = 0x00805000;   // MNT_LOCAL | MNT_ROOTFS | MNT_JOURNALED
+        s.f_fssubtype = 0;
+        memcpy(s.f_fstypename, "hfs", 4);
+        memcpy(s.f_mntonname, "/", 2);
+        memcpy(s.f_mntfromname, "/dev/disk0s1s1", 15);
+        if (!ik_write(a0, &s, sizeof(s))) return ik_fail(kt, D_EFAULT);
+        return 1;
     }
     case 438: {  // shared_region_map_and_slide_np(fd, count, mappings, slide, ...)
         if (!p.regions.valid(a2, a1 * 32) || a1 == 0 || a1 > 16) return ik_fail(kt, D_EFAULT);

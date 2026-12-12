@@ -62,17 +62,23 @@ struct Process {
     uint64_t trace_seq = 0;
     std::mutex count_mu;
     uint64_t n_bsd = 0, n_traps = 0, n_fast = 0, n_brk = 0, n_faults = 0;
+    uint64_t n_commpage = 0;   // commpage pointer sequences rewritten to the shadow page
+    uint64_t n_tpidrro = 0;    // tpidrro_el0 reads redirected to tpidr_el0
     uint64_t n_unimplemented = 0, n_signals = 0, n_sigdefault = 0;
     std::map<long, uint64_t> by_number;   // syscall/trap number -> count
 
     Regions regions;
     NameSpace ipc;
     uint32_t task_port = 0, host_port = 0;
+    uint32_t bootstrap_port = 0;      // answers liblaunch's bootstrap queries
+    uint32_t io_master_port = 0;      // host_get_io_master replies (MIG 206)
     uint64_t cache_base = 0;          // shared cache base address, 0 = none
     std::string exe_path;             // Darwin path of the main executable
     uint64_t exe_mh = 0;              // its Mach header address
     uint64_t dyld_mh = 0;             // dyld's own header, 0 when not booting dyld
-    bool as_dyld = false;
+    uint64_t dyld_entry = 0;          // dyld's entry point (--dyld-file mode)
+    bool as_dyld = false;             // --dyld: dyld itself is the app image
+    bool boot_dyld = false;           // --dyld-file: the app boots through dyld
 
     uint64_t thread_start = 0, start_wqthread = 0;   // __bsdthread_register
     uint32_t pthreadsize = 0, dispatchqueue_offset = 0;
@@ -120,7 +126,9 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
                        uint64_t a3, uint64_t a4, uint64_t a5);
 // Guest program loading (ik_world.cpp).
 int ik_world_load(const std::string& file, uint64_t* entry, uint64_t* mh, std::string* err);
+int ik_world_load_dylinker(const std::string& file, uint64_t* entry, uint64_t* mh, std::string* err);
 int ik_world_map_cache(const std::string& file, std::string* err);
+int ik_world_map_commpage(std::string* err);
 uint64_t ik_world_build_stack(const std::vector<std::string>& args);
 void ik_world_protect_kernel();
 bool ik_world_fixed_ok(uint64_t addr, uint64_t len);

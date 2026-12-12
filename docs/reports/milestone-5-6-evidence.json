@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-12",
+  "target": "iPhone6,1 iOS 7.1.2 (11D257)",
+  "branch": "milestones-5-6",
+  "firmware": {
+    "ipsw": "re-downloaded and checksum-verified (sha256/sha1/md5 ok, 1541699106 bytes)",
+    "key": "ff95d392a307dfd6bb4f6d9ad4ef5db2ab50e015cee5366b5195090a1b4f4c84a86f30f5 (theapplewiki Keys:Sochi 11D257 page, quick-validated: koly_trailer=true, head_nonzero_ratio=0.9668)",
+    "volume": "rootfs-hfs.img extracted (HFSX header ok, 4096-byte blocks)",
+    "shared_cache": "dyld_shared_cache_arm64 (373058050 bytes, dyld_v1 arm64, 3 mappings: 0x180000000+0xe34c000 r-x, 0x18e34c000+0x2d24000 rw-, 0x191070000+0x2520000 r--; header is the 210-era layout: imagesOffset at 0x18, no dyldInCache fields)",
+    "apps_extracted": ["/usr/lib/dyld (482352 B, arm64 slice at fat 0x3c000, LC_UNIXTHREAD pc=0x120001010)", "/sbin/mount (35360 B)", "/bin/launchctl (81216 B)"]
+  },
+  "regression": {
+    "host": "ik_ipc_test ALL PASS",
+    "guests": {"t_probe": 7, "t_mach": 42, "t_signal": 51, "t_thread": 61, "t_pthread": 71}
+  },
+  "m5_real_boot": {
+    "mode": "--dyld-file <real dyld> --cache <shared cache> <real app>",
+    "mount": {
+      "boot": "dyld boots from its own file at 0x120000000, shared_region_check_np(294) returns 0x180000000, full libSystem closure loads from the cache, initializers run (libc++, libobjc, libSystem.B)",
+      "verified_syscalls": ["294 shared_region_check_np -> cache base", "202 __sysctl {CTL_KERN,KERN_USRSTACK64} -> 0x170000000", "0x80000000 thread_set_tsd_base (hidden arm64 syscall, measured at libsystem_pthread+0x153c)", "366 bsdthread_register", "-15 _kernelrpc_mach_vm_map_trap (arm64 number; was -13)", "36/48-byte MIG RPCs: host_info flavor 1 (HOST_BASIC_INFO) and 5 (HOST_PRIORITY_INFO: kernel=80, system=80, server=64, user=31, depress=0, idle=0, min=0, max=79 from xnu-2422 osfmk/kern/host.c)", "task_get_special_port MIG 3409 (bootstrap port)", "host_get_io_master MIG 206", "task.defs semaphore_create MIG 3418", "__pthread_sigmask, __semwait_signal_nocancel, sigaction(SIGABRT)"],
+      "blocker": "abort inside libSystem.B's initializer: an NXHashTable in libobjc is found corrupted (bucket pointer 0x70) after malloc's 8 MiB nano-zone mach_vm_map; heap corruption origin not yet localized (libobjc+0x4680 msgSend path, far=0x60). Both root hypotheses (a kernel-side bad write, a dyld cache-instantiation bug) are documented; the commpage pointer rewrite was ruled out (exactly 60 rewrites in the exec mapping, matching the M2 survey)."
+    },
+    "launchctl": {
+      "boot": "full 37-image dependency graph resolves from the shared cache in memory (CoreFoundation, IOKit, libedit, libSystem.B and every libsystem_* dylib listed by DYLD_PRINT_LIBRARIES)",
+      "blocker": "dyld-210 throws 'Library not loaded: /usr/lib/system/libsystem_malloc.dylib' when a second image re-references an already-loaded cache dylib: loadPhase5load's findInSharedCacheImage + machHeader() match should short-circuit but does not; rollback then unmaps the app (munmap 0x100000000+0xc000 etc.), the first munmap(0, 4 GiB) is correctly refused EINVAL by the kernel"
+    },
+    "kernel_fixes_this_milestone": [
+      "MIG host_info flavor 5 (HOST_PRIORITY_INFO) — libpthread's __pthread_init PTHREAD_ABORTs without it",
+      "MIG 202 host_page_size, 206 host_get_io_master (retry-sleep loop without it), 207 host_get_clock_service",
+      "task.defs MIG 3418 semaphore_create (the libSystem initializer uses the MIG route, not the trap)",
+      "__sysctl(202): KERN_OSTYPE/OSRELEASE/VERSION, KERN_BOOTTIME, KERN_USRSTACK64=59 -> 0x170000000, KERN_SAFEBOOT, CTL_HW machine/ncpu/byteorder/pagesize/memsize",
+      "hidden arm64 syscall 0x80000000 = thread_set_tsd_base (mov w16,#0x80000000; svc #0x80) — kt->guest_tp is reloaded into tpidr_el0 by the signal entry path",
+      "VM traps renumbered to the real arm64 numbers: -12 vm_deallocate, -14 vm_protect, -15 vm_map (xnu-2422 osfmk/mach/syscall_sw.h:86-89); the old -11/-13 handling was wrong",
+      "__pthread_kill(328) resolves the target by kernel port name as well as tid",
+      "ik_bsd dispatch: mprotect(74)/madvise(75)/msync(65,405) fell through to the ENOSYS tail — every one of them returned errno 78 to the guest"
+    ]
+  },
+  "m6_psynch": {
+    "implemented": ["301 psynch_mutexwait", "302 psynch_mutexdrop", "303 psynch_cvbroad", "304 psynch_cvsignal", "305 psynch_cvwait (8 args: sec/nsec read from frame x6/x7)", "306 psynch_rw_rdlock", "307 psynch_rw_wrlock", "308/309 psynch_rw_unlock/unlock2", "312 psynch_cvclrprepost"],
+    "protocol": "kernel-side wait queues keyed by the guest object address; the guest CAS owns the generation word (libpthread-105.1.4 kern/synch_internal.h: PTHRW_INC=0x100, KBIT=0x01, EBIT=0x02, PBIT=0x04); mutexdrop wakes one waiter (firstfit handoff) and returns the drop mgen (no PBIT); cvwait returns 0 on wake, -1+errno ETIMEDOUT through the standard BSD error path; cvclrprepost is a no-op",
+    "test": "t_pthread: two real guest threads (bsdthread_create) drive the libpthread protocol by hand — contended mutexwait/mutexdrop handoff with tid-word ownership, a 200 ms cvwait returning -1/errno=60, a cvsignal wake, and the rw rd/wr/unlock round trip; exit 71, 24 syscalls, 0 faults",
+    "simplifications": ["blocked psynch waits are not interruptible by guest signals (xnu returns EINTR)", "rwlock generation returns are simplified; the guest test checks round-trip consistency", "workq_kernreturn still returns a stub response"]
+  }
+}

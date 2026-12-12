@@ -45,6 +45,11 @@ bool guest_cstr(uint64_t addr, std::string* out, size_t max = 4096) {
 // Maps a Darwin path onto the host filesystem. Empty result: not permitted.
 std::string host_path(Process& p, const std::string& path) {
     if (path.empty() || path[0] != '/') return std::string();
+    // Devices dyld itself needs bypass the sandbox: the real dyld opens
+    // /dev/random for its UUID entropy (M3-4 trace) and the trace console
+    // needs /dev/null. These are provided by the host OS, not the rootfs.
+    if (path == "/dev/random" || path == "/dev/urandom" || path == "/dev/null")
+        return path;
     if (p.root.empty()) return path;
     return sandbox_path(p.root, path);
 }

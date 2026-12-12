@@ -51,7 +51,7 @@ __attribute__((used, noinline)) void start(void) {
     if (pthread <= 0) die("create", 63);
 
     // join: block until the worker signals the semaphore
-    if (TRAP(-35, sem, 0, 0, 0, 0, 0) != 0) die("join_wait", 64);
+    if (TRAP(-36, sem, 0, 0, 0, 0, 0) != 0) die("join_wait", 64);   // -36 = semaphore_wait_trap
     if (!ran_in_thread) die("not_run", 65);
 
     long tid = SYS(372);   // thread_selfid

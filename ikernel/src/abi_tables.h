@@ -180,6 +180,7 @@ enum MachMsgOption {
 // against syscall_sw.h). Negative numbers are the kernel ABI.
 struct MachTrap { int number; const char* name; int nargs; };
 constexpr MachTrap kMachTraps[] = {
+    {-3, "mach_absolute_time", 0},
     {-89, "mach_timebase_info", 1},
     {-62, "clock_sleep_trap", 5},
     {-61, "syscall_thread_switch", 3},
@@ -477,15 +478,15 @@ constexpr struct { int number; const char* name; } kBsdSyscalls[] = {
     {354, "setauid"},
     {358, "setaudit_addr"},
     {359, "auditctl"},
-    {360, "nosys"},
-    {361, "nosys"},
+    {360, "bsdthread_create"},
+    {361, "bsdthread_terminate"},
     {362, "kqueue"},
     {363, "kevent"},
     {364, "lchown"},
     {365, "stack_snapshot"},
-    {366, "nosys"},
-    {367, "nosys"},
-    {368, "nosys"},
+    {366, "bsdthread_register"},
+    {367, "workq_open"},
+    {368, "workq_kernreturn"},
     {370, "nosys"},
     {371, "nosys"},
     {372, "uint64_t thread_selfid (void) NO_SYSCALL_STUB"},
