@@ -30,7 +30,11 @@ environment. See
 [docs/ARCHITECTURE-MILESTONE-5-6.md](docs/ARCHITECTURE-MILESTONE-5-6.md),
 [docs/TEST-REPORT-MILESTONE-5-6.md](docs/TEST-REPORT-MILESTONE-5-6.md),
 [docs/TEST-REPORT-GRAPHICS.md](docs/TEST-REPORT-GRAPHICS.md) and
-[docs/COMPATIBILITY-MATRIX.md](docs/COMPATIBILITY-MATRIX.md).
+[docs/COMPATIBILITY-MATRIX.md](docs/COMPATIBILITY-MATRIX.md). **Milestone 7**
+(IOSurface subset + CoreAnimation compositing — the repository defines no
+official M7 text, so the COMPATIBILITY-MATRIX order is used) is
+**IMPLEMENTED and TESTED** with a 100-check suite plus aarch64 coverage;
+see [docs/TEST-REPORT-MILESTONE-7.md](docs/TEST-REPORT-MILESTONE-7.md).
 
 ## What is proven so far (all against the real 11D257 IPSW)
 

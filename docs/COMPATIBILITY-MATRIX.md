@@ -57,8 +57,8 @@ lives in `docs/TEST-REPORT-MILESTONE-1.md`.
 | IOKit compatibility (iOS 7 registry) | No | No | NOT STARTED |
 | Framebuffer / SurfaceFlinger bridge | Partial | gfx module: RGBA8888/BGRA8888/RGB565 surfaces, double-buffered framebuffer, stride alignment, bounds-checked pixel ops, pattern, rotation, swap | **TESTED** (host 942-check + aarch64 37-check suites); Android surface path NOT TESTED |
 | EAGL / OpenGL ES bridge | Partial | gfx module: EAGL contexts (ES1 refused), sharegroup identity, CAEAGLLayer drawable, renderbufferStorage:fromDrawable, presentRenderbuffer, GLES 2.0 software subset (shaders/rasterizer/textures/FBO/depth/blend) | **TESTED** (host + qemu-aarch64 suites); on-device presentation NOT TESTED |
-| IOSurface | No | No | NOT STARTED |
-| CoreAnimation compositing | No | No | NOT STARTED |
+| IOSurface | Partial | gfx module: create/properties/lock/registry/ID lookup, surface attach (RGBA8888/BGRA8888, 32bpp, one plane) | **TESTED** (host + qemu-aarch64); cross-process transfer NOT STARTED |
+| CoreAnimation compositing | Partial | gfx module: layer tree (cycles refused, z-order), anchor-correct 2D transforms, opacity blend, IOSurface contents, compositor into gfx surfaces | **TESTED** (host + qemu-aarch64); render server/animations NOT STARTED |
 | Touch input translation | No | No | NOT STARTED |
 | SpringBoard to Home Screen | No | No | NOT STARTED |
 

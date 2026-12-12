@@ -21,3 +21,4 @@ dyld_shared_cache_arm64
 # gfx build outputs
 gfx/gfx_test
 gfx/tests/gfx_test_a64
+gfx/ca_test

@@ -11,11 +11,20 @@
   "implementation": {
     "module": "gfx/",
     "files": [
-      "gfx/gfx.h", "gfx/gfx_core.cpp", "gfx/gles2.h", "gfx/gles2_int.h",
-      "gfx/gles2.cpp", "gfx/gles2_shader.cpp", "gfx/gles2_raster.cpp",
-      "gfx/eagl.h", "gfx/eagl.cpp", "gfx/gfx_android.cpp",
-      "gfx/Makefile", "gfx/README.md",
-      "gfx/tests/gfx_test.cpp", "gfx/tests/gfx_test_a64.cpp"
+      "gfx/gfx.h",
+      "gfx/gfx_core.cpp",
+      "gfx/gles2.h",
+      "gfx/gles2_int.h",
+      "gfx/gles2.cpp",
+      "gfx/gles2_shader.cpp",
+      "gfx/gles2_raster.cpp",
+      "gfx/eagl.h",
+      "gfx/eagl.cpp",
+      "gfx/gfx_android.cpp",
+      "gfx/Makefile",
+      "gfx/README.md",
+      "gfx/tests/gfx_test.cpp",
+      "gfx/tests/gfx_test_a64.cpp"
     ],
     "android_bridge_status": "source present; compiled only for __ANDROID__; never compiled or run; NOT TESTED"
   },
@@ -57,13 +66,54 @@
     }
   ],
   "regression_after": {
-    "ikernel_guest_tests": {"t_probe": 7, "t_mach": 42, "t_signal": 51, "t_thread": 61, "t_pthread": 71},
+    "ikernel_guest_tests": {
+      "t_probe": 7,
+      "t_mach": 42,
+      "t_signal": 51,
+      "t_thread": 61,
+      "t_pthread": 71
+    },
     "ik_ipc_host_test": "ALL PASS (0 failures)",
     "macho_suite": "57 checks, 0 failures"
   },
   "honest_limits": {
     "gles_backend": "software reference subset; no mipmaps/lines/scissor/stencil; blending limited to SRC_ALPHA pair; GLSL ES 1.00 subset only",
-    "android_presentation": "NOT TESTED — no ARM64 Android device or NDK in the sandbox",
+    "android_presentation": "NOT TESTED \u2014 no ARM64 Android device or NDK in the sandbox",
     "sharegroup": "identity metadata only; no cross-context GL object sharing"
+  },
+  "milestone7": {
+    "definition_note": "no official M7 text exists (no ROADMAP.md, no GitHub milestones, no wiki); the COMPATIBILITY-MATRIX order is used: IOSurface + CoreAnimation compositing",
+    "files": [
+      "gfx/iosurface.h",
+      "gfx/iosurface.cpp",
+      "gfx/ca.h",
+      "gfx/ca.cpp",
+      "gfx/tests/ca_test.cpp"
+    ],
+    "tests": [
+      {
+        "suite": "host M7 suite",
+        "command": "make -C gfx test (ca_test)",
+        "checks": 100,
+        "failures": 0
+      },
+      {
+        "suite": "aarch64 static musl under qemu-aarch64",
+        "command": "make -C gfx run-aarch64",
+        "checks": 46,
+        "failures": 0
+      }
+    ],
+    "status": {
+      "iosurface": "IMPLEMENTED / TESTED (host + qemu-aarch64)",
+      "coreanimation_compositing": "IMPLEMENTED / TESTED (host + qemu-aarch64)",
+      "not_started": [
+        "implicit animations",
+        "render server / transactions",
+        "3D transforms",
+        "cross-process IOSurface transfer"
+      ],
+      "android_on_device": "NOT TESTED"
+    }
   }
 }

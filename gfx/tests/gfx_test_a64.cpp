@@ -5,10 +5,13 @@
  * guest code, no instruction emulation of guest logic). Exercises:
  * framebuffer formats/stride/pattern, GLES context + shader + program +
  * triangle render + pixel verification, EAGL drawable present, error
- * reporting, and allocation-balance cleanup. Exit code = failure count. */
+ * reporting, IOSurface + CoreAnimation compositing (M7 subset), and
+ * allocation-balance cleanup. Exit code = failure count. */
+#include "../ca.h"
 #include "../eagl.h"
 #include "../gfx.h"
 #include "../gles2.h"
+#include "../iosurface.h"
 #include "../gles2_int.h"
 
 #include <cmath>
@@ -170,6 +173,53 @@ int main(void) {
     /* GL entry points without a context are safe */
     glClear(GL_COLOR_BUFFER_BIT);
     glClearColor(1, 1, 1, 1);
+
+    /* [M7] IOSurface + CoreAnimation compositing subset */
+    {
+        iosurface_prop props[] = {
+            {IOSURFACE_PROP_UINT32, {16}, (const char *)(uintptr_t)kIOSurfaceWidth},
+            {IOSURFACE_PROP_UINT32, {16}, (const char *)(uintptr_t)kIOSurfaceHeight},
+            {IOSURFACE_PROP_UINT32, {4}, (const char *)(uintptr_t)kIOSurfaceBytesPerElement},
+            {IOSURFACE_PROP_UINT32, {IOSURFACE_FMT_RGBA8888}, (const char *)(uintptr_t)kIOSurfacePixelFormat},
+            {IOSURFACE_PROP_NONE, {0}, NULL}};
+        iosurface *io = iosurface_create(props);
+        CHECK(io != NULL);
+        CHECK(iosurface_get_id(io) != 0);
+        uint8_t *lb = (uint8_t *)iosurface_lock(io);
+        CHECK(lb != NULL);
+        for (int i = 0; i < 16 * 16; i++) {
+            lb[i * 4 + 0] = 255; /* R */
+            lb[i * 4 + 1] = 255; /* G */
+            lb[i * 4 + 2] = 0;   /* B */
+            lb[i * 4 + 3] = 255;
+        }
+        CHECK(iosurface_unlock(io));
+        ca_layer *root = ca_layer_create();
+        ca_layer_set_bounds(root, 32, 32);
+        ca_layer_set_position(root, 16, 16);
+        ca_layer_set_background_color(root, 0, 0, 255, 255); /* blue bg */
+        ca_layer *contents = ca_layer_create();
+        ca_layer_set_bounds(contents, 16, 16);
+        ca_layer_set_anchor_point(contents, 0, 0);
+        ca_layer_set_position(contents, 0, 0);
+        ca_layer_set_contents_iosurface(contents, io); /* yellow square */
+        ca_layer_add_sublayer(root, contents);
+        gfx_surface *dst = gfx_surface_create(32, 32, GFX_PF_RGBA8888, 0);
+        CHECK(ca_composite(root, dst));
+        const uint8_t *px = (const uint8_t *)gfx_surface_base(dst);
+        /* inside the contents square: yellow */
+        CHECK(px_eq(px[(4 * 32 + 4) * 4], px[(4 * 32 + 4) * 4 + 1],
+                    px[(4 * 32 + 4) * 4 + 2], 255, 255, 255, 0, 255));
+        /* outside it: the blue background layer */
+        CHECK(px_eq(px[(28 * 32 + 4) * 4], px[(28 * 32 + 4) * 4 + 1],
+                    px[(28 * 32 + 4) * 4 + 2], 255, 0, 0, 255, 255));
+        gfx_surface_release(dst);
+        ca_layer_release(contents);
+        ca_layer_release(root);
+        iosurface_release(io);
+        CHECK(ca_live_layer_count() == 0);
+        CHECK(iosurface_live_count() == 0);
+    }
 
     printf("%d checks, %d failures\n", g_checks, g_fail);
     return g_fail ? 1 : 0;

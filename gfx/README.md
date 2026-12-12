@@ -14,8 +14,11 @@ API so it can later be linked into `ikernel` and called by guest code.
 | `gles2_raster.cpp` | Software rasterizer: clip-volume culling, edge-function fill, perspective-correct varying interpolation, depth test (LESS), (SRC_ALPHA, ONE_MINUS_SRC_ALPHA) blending, `discard` |
 | `eagl.h` / `eagl.cpp` | EAGL context API (ES1 refused, ES2, ES3 runs the ES2-semantics subset), sharegroups (identity), CAEAGLLayer-style drawable (double-buffered), `renderbufferStorage:fromDrawable`, `presentRenderbuffer` (flip + re-attach), stale-storage refusal via the framebuffer generation counter |
 | `gfx_android.cpp` | Android EGL/ANativeWindow bridge — **compiled only for Android builds; never compiled or run; NOT TESTED** |
+| `iosurface.h` / `iosurface.cpp` | IOSurface subset (Milestone 7): typed creation properties, IDs/lookup, lock/unlock, surface attach (32bpp, one plane) |
+| `ca.h` / `ca.cpp` | CoreAnimation subset (Milestone 7): layer tree with z-order, anchor-correct 2D transforms, opacity blend, IOSurface contents, software compositor |
 | `tests/gfx_test.cpp` | Host audit suite: 942 checks over every audit item |
-| `tests/gfx_test_a64.cpp` | 37-check subset compiled static aarch64-musl, executed under qemu-aarch64 (the ikernel execution model) |
+| `tests/ca_test.cpp` | Milestone 7 host suite: 100 checks (IOSurface + compositing + full GLES→EAGL→CA pipeline) |
+| `tests/gfx_test_a64.cpp` | 46-check subset compiled static aarch64-musl, executed under qemu-aarch64 (the ikernel execution model) |
 
 ## Honest scope (what is NOT implemented)
 
