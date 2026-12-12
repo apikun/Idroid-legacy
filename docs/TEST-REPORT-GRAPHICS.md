@@ -64,11 +64,41 @@ closed by a run on real hardware.
 5. A red/green/blue/white quadrant pattern rendered via the EAGL path and
    checked on-screen.
 
-## 5. Reproduction
+## 5. Completion work (2026-12-12, second pass)
+
+The two NOT TESTED rows require real hardware; everything short of hardware
+was completed in this pass:
+
+1. **The Android bridge now compiles.** `gfx/gfx_android.cpp` was
+   cross-compiled for `aarch64-linux-android` (zig cc) against the public
+   Android/Khronos headers (EGL/GLES2 from the Khronos registries,
+   ANativeWindow/jni from the NDK sysroot, plus committed minimal bionic
+   shims in `gfx/android/include-shim/`). The check caught a **real bug**
+   that would have broken the NDK build (`gfx_android_shutdown` used before
+   declaration) — fixed via the new `gfx/gfx_android.h`. The bridge also
+   stopped including the GL-subset header: the device path uses the real
+   GLES driver. Reproduce: `make -C gfx android-cc`.
+2. **On-device audit harness.** `gfx/android/` is a complete, buildable
+   APK project (`gfx_device_audit.cpp` + `GfxAuditActivity.kt` + gradle/
+   CMake files) that runs the full checklist on real hardware — surface
+   acquisition, GLES init, RGBW quadrant pattern via real shaders,
+   `eglSwapBuffers` presentation, `glReadPixels` verification of all four
+   quadrants, resize, a 300-frame leak loop with RSS bound, and
+   destroy/recreate — printing `AUDIT item=… result=PASS|FAIL` lines and
+   `AUDIT-VERDICT ALL-PASS` on logcat. `gfx_device_audit.cpp` itself
+   passes the same aarch64-android compile check.
+3. **Statuses unchanged by design.** The audit vocabulary only allows
+   PASS/FAIL/NOT TESTED, and no device exists here: Android Surface and
+   Android presentation remain **NOT TESTED**. Verdicts stay
+   PARTIALLY COMPLETE until the APK reports `AUDIT-VERDICT ALL-PASS`
+   on a real device (commands in `gfx/android/README.md`).
+
+## 6. Reproduction
 
 ```sh
-make -C gfx test          # 942 checks, 0 failures (host)
-make -C gfx run-aarch64   # 37 checks, 0 failures (qemu-aarch64, static musl)
+make -C gfx test          # 942 + 100 checks, 0 failures (host)
+make -C gfx run-aarch64   # 46 checks, 0 failures (qemu-aarch64, static musl)
+make -C gfx android-cc    # Android bridge + harness compile-check (aarch64-android)
 ```
 ARM64 note: `tests/gfx_test_a64` is a statically linked aarch64 ELF
 (`file` confirms) executed by `qemu-aarch64 11.1.4` — the same execution

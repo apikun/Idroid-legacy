@@ -17,7 +17,7 @@ HOSTSRC := gfx_core.cpp gles2.cpp gles2_shader.cpp gles2_raster.cpp eagl.cpp \
            iosurface.cpp ca.cpp
 A64SRC := $(HOSTSRC)
 
-.PHONY: all test clean aarch64 run-aarch64
+.PHONY: all test clean aarch64 run-aarch64 android-cc
 
 all: test
 
@@ -42,6 +42,19 @@ tests/gfx_test_a64: tests/gfx_test_a64.cpp $(A64SRC) gfx.h gles2.h gles2_int.h e
 
 run-aarch64: aarch64
 	$(QEMU) tests/gfx_test_a64
+
+# Compile-check the Android bridge + on-device harness for aarch64 Android.
+# Needs the public Android/Khronos headers (EGL, GLES2, ANativeWindow, jni)
+# in ANDROID_HDR — fetch them per gfx/android/README.md. The minimal bionic
+# shims in android/include-shim stand in for the NDK libc headers.
+ANDROID_HDR ?= /home/z/my-project/work/android-headers
+android-cc:
+	$(ZIG) c++ -std=c++17 -Wall -Wextra -target aarch64-linux-android -c \
+	    -Iandroid/include-shim -I$(ANDROID_HDR) gfx_android.cpp -o /tmp/gfx_android.o
+	$(ZIG) c++ -std=c++17 -Wall -Wextra -target aarch64-linux-android -c \
+	    -I. -Iandroid/include-shim -I$(ANDROID_HDR) android/gfx_device_audit.cpp \
+	    -o /tmp/gfx_device_audit.o
+	@echo "android compile-check PASS (gfx_android.o + gfx_device_audit.o)"
 
 clean:
 	rm -f gfx_test ca_test tests/gfx_test_a64

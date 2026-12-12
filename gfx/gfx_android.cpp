@@ -18,9 +18,11 @@
  */
 #ifdef __ANDROID__
 
-#include "gfx.h"
-#include "gles2.h"
+#include "gfx_android.h"
 
+/* The device path uses the REAL GLES driver — our software subset
+ * (gles2.h) is intentionally NOT included here to avoid symbol clashes
+ * with the platform headers. */
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 #include <GLES2/gl2.h>

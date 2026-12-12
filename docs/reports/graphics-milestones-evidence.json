@@ -115,5 +115,45 @@
       ],
       "android_on_device": "NOT TESTED"
     }
+  },
+  "completion_pass": {
+    "date": "2026-12-12",
+    "android_bridge": {
+      "compile_check": "aarch64-linux-android cross-compile PASS (zig cc + public Android/Khronos headers + committed bionic shims)",
+      "command": "make -C gfx android-cc",
+      "bugs_found": [
+        "gfx_android_shutdown used before declaration (would have broken any NDK build) - fixed via gfx/gfx_android.h",
+        "bridge included the GL-subset header alongside real GLES headers - removed; device path uses the real driver"
+      ],
+      "executed": false
+    },
+    "device_audit_harness": {
+      "path": "gfx/android/",
+      "files": [
+        "gfx_device_audit.cpp",
+        "GfxAuditActivity.kt",
+        "CMakeLists.txt",
+        "app/build.gradle.kts",
+        "app/src/main/AndroidManifest.xml",
+        "settings.gradle.kts",
+        "build.gradle.kts",
+        "fetch-headers.sh",
+        "include-shim/",
+        "README.md"
+      ],
+      "compile_check": "PASS (same aarch64-android target)",
+      "items_on_device": [
+        "android_surface",
+        "gles_init",
+        "render",
+        "android_presentation",
+        "readback_verification",
+        "resize",
+        "leak_loop",
+        "destroy_recreate"
+      ],
+      "executed": false
+    },
+    "verdicts_unchanged": "M5/M6 remain PARTIALLY COMPLETE; Android Surface and Android presentation remain NOT TESTED until a real device reports AUDIT-VERDICT ALL-PASS"
   }
 }
