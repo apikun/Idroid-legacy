@@ -25,8 +25,9 @@ static inline long syscall6(long nr, long a, long b, long c, long d, long e, lon
     return x0;
 }
 
-#define _PAD0(a, b, c, d, e, f, ...) f
-#define _PAD6(...) _PAD0(__VA_ARGS__, 0, 0, 0, 0, 0, 0)
+// GNU comma-swallowing so TRAP(nr) with no arguments still pads to six.
+#define _SIX_G(_, a, b, c, d, e, f, ...) a, b, c, d, e, f
+#define _PAD6(...) _SIX_G(, ##__VA_ARGS__, 0, 0, 0, 0, 0, 0)
 
 // BSD syscall: returns -1 and sets g_errno on failure. Up to six arguments.
 #define SYS(nr, ...)                                                                       \

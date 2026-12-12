@@ -92,7 +92,7 @@ bool NameSpace::send(uint32_t name, const std::vector<uint8_t>& msg, int timeout
             }
             continue;
         }
-        *seqno = ++p->seqno;
+        *seqno = p->seqno++;   // xnu: the first message on a port has seqno 0
         p->queue.push_back(QueuedMsg{msg, *seqno, 0});
         consume_send_once_locked(p, it);
         cv_.notify_all();
@@ -156,13 +156,22 @@ int NameSpace::receive(uint32_t name, std::vector<uint8_t>* msg, int timeout_ms,
 int NameSpace::sem_signal(uint32_t name, bool all) {
     std::unique_lock<std::mutex> lock(mu_);
     auto it = names_.find(name);
-    if (it == names_.end() || it->second.type != D_MACH_PORT_RIGHT_SEND)
+    if (it == names_.end())
+        return abi::KERN_INVALID_NAME;
+    if (it->second.type != D_MACH_PORT_RIGHT_SEND &&
+        it->second.type != D_MACH_PORT_RIGHT_RECEIVE)
         return abi::KERN_INVALID_RIGHT;
     auto pit = ports_.find(it->second.port);
     if (pit == ports_.end()) return abi::KERN_INVALID_RIGHT;
     Port* p = &pit->second;
-    if (!p->is_semaphore) return abi::KERN_INVALID_RIGHT;
-    if (all || p->sem_count == 0) p->sem_count++;
+    if (!p->is_semaphore) {
+        // Single-task simplification: the first semaphore op claims the port.
+        // A port that already queues messages cannot become a semaphore.
+        if (!p->queue.empty()) return abi::KERN_INVALID_ARGUMENT;
+        p->is_semaphore = true;
+    }
+    p->sem_count++;
+    if (all) p->sem_count++;   // no waiter accounting in the single-task kernel
     cv_.notify_all();
     return abi::KERN_SUCCESS;
 }
@@ -170,7 +179,10 @@ int NameSpace::sem_signal(uint32_t name, bool all) {
 int NameSpace::sem_wait(uint32_t name, long long timeout_ns) {
     std::unique_lock<std::mutex> lock(mu_);
     auto it = names_.find(name);
-    if (it == names_.end() || it->second.type != D_MACH_PORT_RIGHT_SEND)
+    if (it == names_.end())
+        return abi::KERN_INVALID_NAME;
+    if (it->second.type != D_MACH_PORT_RIGHT_SEND &&
+        it->second.type != D_MACH_PORT_RIGHT_RECEIVE)
         return abi::KERN_INVALID_RIGHT;
     auto pit = ports_.find(it->second.port);
     if (pit == ports_.end()) return abi::KERN_INVALID_RIGHT;

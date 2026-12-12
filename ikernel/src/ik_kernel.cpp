@@ -139,10 +139,10 @@ void ik_trace(Thread* kt, const char* kind, long nr, const uint64_t* args, int n
     s = put(s, end, "\",\"args\":[");
     for (int i = 0; i < nargs && i < 6; ++i) {
         if (i) s = put(s, end, ",");
-        s = put_u(s, end, args[i], true);
+        s = put_u(s, end, args[i]);
     }
     s = put(s, end, "],\"ret\":");
-    s = put_u(s, end, ret, true);
+    s = put_u(s, end, ret);
     s = put(s, end, ",\"errno\":");
     s = put_u(s, end, (uint64_t)err);
     s = put(s, end, "}\n");
@@ -247,6 +247,9 @@ void ik_syscall_from_frame(Thread* kt) {
     // result (or the positive errno) goes to x0 and pending signals run.
     if (!kt->restore_all) {
         f->x[0] = kt->err ? (uint64_t)kt->err : ret;
+        // BSD convention: positive errno with the carry flag set on error.
+        if (kt->err) f->nzcv |= 1ull << 29;
+        else f->nzcv &= ~(1ull << 29);
         ik_check_signals(kt);
     }
 }

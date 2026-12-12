@@ -238,8 +238,10 @@ Error parse_image(const uint8_t* data, size_t size, Image* out) {
             }
             // Mapping plan: only real file-backed content; zerofill segments
             // (filesize 0) become anonymous mappings of vmsize bytes.
+            // The mapping must cover the whole VM range: the file data plus
+            // the zero-filled tail (BSS). mmap rounds the length up to a page.
             seg.map_offset = seg.fileoff;
-            seg.map_size = seg.filesize ? seg.filesize : seg.vmsize;
+            seg.map_size = seg.vmsize ? seg.vmsize : seg.filesize;
             seg.prot = macho_prot_to_linux(seg.initprot);
             out->segments.push_back(std::move(seg));
         } else if (cmd == LC_SYMTAB) {

@@ -8,3 +8,12 @@ macho/macho_tool
 macho/macho_test
 macho/macho_test_asan
 macho/fixtures/
+
+# Milestone 3-4 build outputs and regenerable firmware artifacts
+ikernel/ikernel
+ikernel/tests/guest/bin/
+ikernel/tests/ik_ipc_test
+*.core
+rootfs-*.dmg
+rootfs-*.img
+dyld_shared_cache_arm64

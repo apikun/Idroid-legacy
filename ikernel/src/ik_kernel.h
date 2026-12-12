@@ -3,6 +3,8 @@
 // License: GPL-3.0 (to match upstream tiann/iDroid).
 #pragma once
 
+#include "ik_asm_offsets.h"
+
 #include <atomic>
 #include <map>
 #include <mutex>
@@ -15,14 +17,6 @@ namespace ik {
 
 // Thread-field offsets that arch_aarch64.S depends on. ik_offsets are checked
 // against the real struct by static_assert in ik_kernel.cpp.
-#define IK_THREAD_MAGIC 0
-#define IK_THREAD_KTP 8
-#define IK_THREAD_FRAME 16
-#define IK_THREAD_ERR 24
-#define IK_THREAD_RESTORE 28
-#define IK_THREAD_IN_KERNEL 29
-#define IK_THREAD_GUEST_TP 32
-#define IK_THREAD_MAGIC_VALUE 0x494b544852444e31ull   // "IKTHRDN1"
 
 struct Process;
 
@@ -97,7 +91,8 @@ extern Process* g_proc;
 // Assembly entry points (arch_aarch64.S).
 extern "C" {
 void ik_enter_guest(Thread* kt, uint64_t pc, uint64_t sp, uint64_t tp);
-void ik_svc_tramp(void);
+extern char ik_svc_tramp[];
+extern char ik_svc_tramp_end[];
 }
 
 // Sentinel: a handler does not claim this syscall number.
@@ -127,6 +122,8 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
 int ik_world_load(const std::string& file, uint64_t* entry, uint64_t* mh, std::string* err);
 int ik_world_map_cache(const std::string& file, std::string* err);
 uint64_t ik_world_build_stack(const std::vector<std::string>& args);
+void ik_world_protect_kernel();
+bool ik_world_fixed_ok(uint64_t addr, uint64_t len);
 
 extern "C" {
 extern char ik_svc_tramp_end[];
@@ -151,6 +148,9 @@ int ik_default_action(Thread* kt, int sig);
 // Host signal handler body. Returns 0 when the guest context was rewritten
 // and execution should resume, otherwise the Darwin signal to terminate with.
 int ik_host_signal_c(Thread* kt, int sig, void* siginfo, void* ucontext);
+
+// C-linkage wrapper the assembly shim calls.
+extern "C" int ik_host_signal_c_shim(Thread* kt, int sig, void* siginfo, void* ucontext);
 
 // Guest memory.
 bool ik_read(uint64_t addr, void* dst, size_t n);

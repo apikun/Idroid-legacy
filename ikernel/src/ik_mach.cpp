@@ -114,9 +114,24 @@ uint32_t msg_send(Thread* kt, uint64_t msg, int timeout_ms) {
         memcpy(body.data() + 24, desc.data(), desc.size());
     }
     body.insert(body.end(), tail.begin(), tail.end());
+    // msgh_bits low byte: MAKE_SEND / MAKE_SEND_ONCE create the right from a
+    // receive right and move it into the message; the receiver's view of the
+    // destination stays the receive-right name it holds.
+    uint32_t dest = ld32(hdr + 8);
+    const uint32_t disp = ld32(hdr) & 0xff;
+    uint32_t kernel_right = 0;
+    if (disp == 20 /* MAKE_SEND */) kernel_right = kt->proc->ipc.make_send(dest);
+    else if (disp == 21 /* MAKE_SEND_ONCE */) kernel_right = kt->proc->ipc.make_send_once(dest);
+    if (disp == 20 || disp == 21) {
+        if (!kernel_right) return abi::MACH_SEND_INVALID_DEST;   // xnu: bad destination name
+        st32(body.data() + 8, dest);
+    }
     uint32_t seqno = 0;
     int result = 0;
-    return kt->proc->ipc.send(ld32(hdr + 8), body, timeout_ms, &seqno, &result) ? 0 : (uint32_t)result;
+    const bool ok = kt->proc->ipc.send(kernel_right ? kernel_right : dest, body, timeout_ms,
+                                       &seqno, &result);
+    if (disp == 20) kt->proc->ipc.deallocate(kernel_right);   // moved with the message
+    return ok ? 0 : (uint32_t)result;
 }
 
 uint32_t msg_receive(Thread* kt, uint64_t msg, uint32_t rcv_size, uint32_t local, int timeout_ms) {
@@ -140,6 +155,7 @@ uint32_t msg_receive(Thread* kt, uint64_t msg, uint32_t rcv_size, uint32_t local
         ik_write(msg, m.data(), 24);
         return abi::MACH_RCV_TOO_LARGE;
     }
+    st32(m.data() + 4, total);   // msgh_size includes the trailer, like xnu
     const uint8_t trailer[8] = {8, 0, 0, 0, 0, 0, 0, 0};
     if (!ik_write(msg, m.data(), size) || !ik_write(msg + size, trailer, 8))
         return abi::MACH_RCV_INVALID_NAME;

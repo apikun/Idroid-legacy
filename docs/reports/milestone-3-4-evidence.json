@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-12",
+  "target": "iPhone6,1 iOS 7.1.2 (11D257)",
+  "branch": "milestones-3-4",
+  "firmware_artifacts": {
+    "ipsw": "iPhone6,1_7.1.2_11D257_Restore.ipsw (1541699106 bytes, sha256 ad508e4e1014db3ed46db71c0676802eecc1a4dd36fe81034649d904cb28eef7, fwprep download+checksum verified)",
+    "rootfs_key_source": "theapplewiki Keys:Sochi 11D257 page (provided by the user in this session)",
+    "rootfs_decrypt": "fwprep decrypt: koly_trailer=true, head_nonzero_ratio=0.9668, 1465131618 bytes decrypted",
+    "volume": "rootfs-hfs.img (2185437184 bytes, HFS+ header ok, block_size=4096, 8340 chunks extracted)",
+    "dyld": "work/firmware/dyld (482352 bytes, fat armv7s+arm64, arm64 slice 236592 bytes, LC_UNIXTHREAD pc=0x120001010)",
+    "shared_cache": "work/firmware/dyld_shared_cache_arm64 (373058050 bytes, magic 'dyld_v1   arm64', 3 mappings: 0x180000000+0xe34c000 r-x, 0x18e34c000+0x2d24000 rw-, 0x191070000+0x2520000 r--)"
+  },
+  "host_unit_tests": {
+    "command": "make -f ikernel/Makefile tests && ./ikernel/tests/ik_ipc_test",
+    "result": "ALL PASS (0 failures)",
+    "covers": "port namespace: receive/send rights, message queue with sequence numbers, send-once consumption, MACH_SEND_INVALID_DEST, semaphore signal/wait/timeout, port sets, destroy to dead name"
+  },
+  "guest_tests": {
+    "emulator": "qemu-aarch64 (qemu 11.1.4, rebuilt from source, static aarch64-linux-user)",
+    "kernel": "ikernel/ikernel (static ARM64 musl ELF, 6.5 MB, built with zig cc -target aarch64-linux-musl -static -ffixed-x18)",
+    "syscall_path": "every guest svc #0x80 rewritten to brk #0x80; SIGTRAP handler decodes and dispatches",
+    "results": [
+      {"test": "t_probe", "exit": 7, "expected": 7, "verdict": "PASS", "what": "write(2, 'hello\\n') and exit through patched sites"},
+      {"test": "t_mach", "exit": 42, "expected": 42, "verdict": "PASS", "what": "mach_reply_port, mach_msg MAKE_SEND self-send round trip with payload/seqno/local-port checks, MACH_SEND_INVALID_DEST on unused name, mach_port_construct semaphore + signal + wait, mach_timebase_info (125/3), port allocate + destroy"},
+      {"test": "t_signal", "exit": 51, "expected": 51, "verdict": "PASS", "what": "sigaction install, kill(self), handler entry via registered trampoline with Darwin ucontext, sigreturn restore, host SIGSEGV delivered as Darwin SIGSEGV with handler advancing mcontext pc past the faulting store, SIG_IGN drop"},
+      {"test": "t_thread", "exit": 61, "expected": 61, "verdict": "PASS", "what": "bsdthread_register, bsdthread_create fast path (kernel-allocated guard+stack+pthread), worker thread runs guest code and traps syscalls, join via mach_port_construct semaphore, bsdthread_terminate, thread_selfid"}
+    ]
+  },
+  "real_dyld_run": {
+    "command": "qemu-aarch64 ./ikernel/ikernel --dyld --trace /tmp/dyld.trace.jsonl firmware/dyld",
+    "result": "dyld-210.2.3 arm64 executes 14 traced kernel calls and prints its own diagnostics, then halts with SIGTRAP (rc=133)",
+    "trace": [
+      {"nr": -26, "name": "mach_reply_port", "ret": "0x1000004"},
+      {"nr": -28, "name": "task_self_trap", "ret": "0x1000005"},
+      {"nr": 372, "name": "thread_selfid", "ret": 1},
+      {"nr": "0x80000000", "name": "unknown trap", "ret": 78, "note": "ENOSYS, dyld continued"},
+      {"nr": 5, "name": "open('/dev/random')", "ret": 4},
+      {"nr": 3, "name": "read", "ret": 128},
+      {"nr": 6, "name": "close", "ret": 0},
+      {"nr": 5, "name": "open('/dev/random')", "ret": 4},
+      {"nr": 3, "name": "read", "ret": 128},
+      {"nr": 6, "name": "close", "ret": 0},
+      {"nr": 327, "name": "issetugid", "ret": 0},
+      {"nr": 339, "name": "fstat64(2)", "ret": 0},
+      {"nr": 4, "name": "write(2, 32 bytes)", "ret": 32, "note": "'dyld: missing LC_DYLD_INFO load command'"},
+      {"nr": 4, "name": "write(2, 8 bytes)", "ret": 8}
+    ],
+    "stderr": "dyld: missing LC_DYLD_INFO load command",
+    "analysis": "dyld executed roughly 125 KB of its own arm64 code (entry 0x120001010 to 0x12001f000), allocated Mach ports, did file I/O and wrote its own error message through the kernel's write syscall. The halt is expected in this test mode: --dyld passes dyld itself as the app image and the dyld slice has no LC_DYLD_INFO (verified by walking all 14 load commands), so dyld's own validity check fires. Real boot passes an app image and enters dyld via the shared cache dyldInCacheEntry, which is not implemented yet.",
+    "unverified": "trap numbers beyond -26/-28/-24 are from the M2 notes and xnu-2422 and were not cross-checked; dyld's 0x80000000 trap is unhandled"
+  },
+  "macho_parser_fix": "macho.cpp: segment mapping plan used page-rounded filesize, so BSS beyond the file data (dyld __DATA vmsize 0x38000 vs filesize 0x4000) was left unmapped; fixed to map the full vmsize",
+  "known_limitations": [
+    "thread stacks are unregistered at bsdthread_terminate but leaked until process exit (the kernel runs on the interrupted stack and cannot unmap itself)",
+    "workq_kernreturn, psynch_*, kqueue/kevent, __semwait_signal return ENOTSUP",
+    "mach_port_insert_right_trap returns KERN_NOT_SUPPORTED",
+    "listxattr/flistxattr (240/241) still route through the getxattr host helper",
+    "Mach trap numbers not cross-checked against the firmware; dyld's 0x80000000 trap unrecognized",
+    "fast-path svc->branch trampoline shelved: a shared trampoline cannot preserve the guest lr and return to the patched site; the brk/exception path is used for every syscall",
+    "the child-thread signal mask must be cleared before entering the guest (musl's thread start keeps SIGTRAP blocked, and a blocked synchronous SIGTRAP is fatal)"
+  ]
+}

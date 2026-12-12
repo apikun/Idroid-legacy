@@ -34,10 +34,17 @@ lives in `docs/TEST-REPORT-MILESTONE-1.md`.
 | dyld 210 start-up | No | No | **BLOCKED** (needs the trap path) |
 | dyld shared cache (iOS 7 format) reader | Yes | Yes, 702 images enumerated, `libsystem_kernel` extracted | **TESTED** (host) |
 | Syscall number recovery from firmware | Yes | Yes, 399/400 sites, 337 BSD numbers, 42 mach traps | **TESTED** (host) |
-| BSD syscall layer (Darwin semantics) | No | No | NOT STARTED (numbers pinned; handlers not written) |
-| Mach trap numbers | Partial | Recovered from `libsystem_kernel` (42 traps) | **TESTED** (recovery only) |
-| Mach traps / Mach IPC implementation | No | No | NOT STARTED (upstream ipc.cpp reusable as design base) |
-| Signals (Darwin↔Linux translation) | No | No | NOT STARTED |
+| ikernel ARM64 build (static musl, zig cc) | Yes | Yes, `qemu-aarch64` runs it | **TESTED** (qemu; device pending) |
+| Syscall interception (svc rewrite → SIGTRAP) | Yes | Yes, guest tests + real dyld | **TESTED** (qemu) |
+| BSD syscall layer (files, memory, identity, traps) | Yes | Yes, guest tests + real dyld (open/read/close, issetugid, fstat64, write) | **TESTED** (qemu) |
+| Signals (Darwin↔Linux translation, frames, sigreturn) | Yes | Yes, `t_signal` guest test | **TESTED** (qemu) |
+| Thread contract (bsdthread_create/register/terminate) | Yes | Yes, `t_thread` guest test (worker runs guest syscalls, join via semaphore) | **TESTED** (qemu) |
+| Mach trap numbers | Partial | 42 recovered; -26/-28/-24 exercised by real dyld | **TESTED** (recovery + dyld run; rest unverified) |
+| Mach traps / Mach IPC (ports, messages, semaphores, sets) | Yes | Yes, host unit test (19 checks) + `t_mach` guest test | **TESTED** (host + qemu) |
+| dyld shared-cache mapping (dyld_v1 3 mappings) | Yes | Yes, kernel maps 0x180000000…; header verified | **TESTED** (qemu) |
+| dyld 210 start-up | Partial | Real dyld executes ~125 KB, 14 kernel calls, prints its own diagnostics; halts (no LC_DYLD_INFO in test mode) | **IN PROGRESS** (cache-entry boot path missing) |
+| launchd-facing Mach messages / bootstrap | No | No | NOT STARTED |
+| Mach-O execution on device | No | No | **BLOCKED** (no ARM64 Android hardware) |
 | Process/thread model for iOS 7 userspace | No | No | NOT STARTED |
 | IOKit compatibility (iOS 7 registry) | No | No | NOT STARTED |
 | Framebuffer / SurfaceFlinger bridge | No | No | NOT STARTED |

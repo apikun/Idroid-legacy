@@ -17,6 +17,8 @@
 #include <cstring>
 
 #include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include "ik_lx.h"
 
@@ -26,9 +28,12 @@ namespace ik {
 namespace {
 constexpr uint64_t kPage = 0x1000;
 constexpr uint32_t kUnblockable = (1u << D_SIGKILL) | (1u << D_SIGSTOP);
-// Linux ucontext_t (aarch64) offsets.
-constexpr size_t kUcRegs = 48, kUcSp = 296, kUcPc = 304, kUcPstate = 312;
-constexpr size_t kUcFpMagic = 320, kUcFpRegs = 328, kUcFpsr = 840, kUcFpcr = 844;
+// Linux aarch64 signal context offsets (kernel rt_sigframe ucontext: flags 0,
+// link 8, stack 16..40, sigmask 40..168, mcontext 168: fault_address 168,
+// regs[31] 176, sp 424, pc 432, pstate 440, __reserved 448 with the fpsimd
+// record inside).
+constexpr size_t kUcRegs = 184, kUcSp = 432, kUcPc = 440, kUcPstate = 448;
+constexpr size_t kUcFpMagic = 464, kUcFpRegs = 472, kUcFpsr = 984, kUcFpcr = 988;
 
 uint64_t ld64(const uint8_t* p) {
     uint64_t v = 0;
@@ -41,13 +46,16 @@ void st64(uint8_t* p, uint64_t v) {
 uint32_t ld32(const uint8_t* p) {
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
+void st32(uint8_t* p, uint32_t v) {
+    for (int i = 0; i < 4; ++i) p[i] = (uint8_t)(v >> (8 * i));
+}
 
 // Linux signal context -> kernel frame. x30 gets the interrupted pc.
 void frame_from_ucontext(const void* uc, GuestFrame* f) {
     const uint8_t* u = (const uint8_t*)uc;
     for (int i = 0; i < 31; ++i) f->x[i] = ld64(u + kUcRegs + 8 * i);
     f->sp = ld64(u + kUcSp);
-    f->x[30] = ld64(u + kUcPc);
+    f->ret_addr = ld64(u + kUcPc);   // x30 keeps the guest lr from regs[30]
     f->nzcv = ld32(u + kUcPstate) & 0xf0000000u;
     if (ld32(u + kUcFpMagic) == 0x46508001u) {
         memcpy(f->v, u + kUcFpRegs, 512);
@@ -60,17 +68,14 @@ void frame_to_ucontext(const GuestFrame* f, void* uc) {
     uint8_t* u = (uint8_t*)uc;
     for (int i = 0; i < 31; ++i) st64(u + kUcRegs + 8 * i, f->x[i]);
     st64(u + kUcSp, f->sp);
-    st64(u + kUcPc, f->x[30]);   // frame x30 is the resume address
+    st64(u + kUcPc, f->ret_addr);
     uint32_t pstate = ld32(u + kUcPstate);
-    pstate = (pstate & ~0xf0000000u) | (f->nzcv & 0xf0000000u);
-    u[0] = (uint8_t)pstate;
-    u[1] = (uint8_t)(pstate >> 8);
-    u[2] = (uint8_t)(pstate >> 16);
-    u[3] = (uint8_t)(pstate >> 24);
+    pstate = (pstate & ~0xf0000000u) | ((uint32_t)(f->nzcv & 0xf0000000u));
+    st32(u + kUcPstate, pstate);
     if (ld32(u + kUcFpMagic) == 0x46508001u) {
         memcpy(u + kUcFpRegs, f->v, 512);
-        u[kUcFpsr] = (uint8_t)f->fpsr;
-        u[kUcFpcr] = (uint8_t)f->fpcr;
+        st32(u + kUcFpsr, (uint32_t)f->fpsr);
+        st32(u + kUcFpcr, (uint32_t)f->fpcr);
     }
 }
 
@@ -91,6 +96,14 @@ void* thread_host(void* arg) {
     uint64_t ktp;
     __asm__ volatile("mrs %0, tpidr_el0" : "=r"(ktp));
     st->kt->ktp = ktp;
+    // musl's thread start keeps SIGTRAP in the child's mask; a blocked
+    // synchronous SIGTRAP is fatal for the guest, so clear the mask first.
+    uint64_t empty_mask = 0;
+    lx::sys4(lx::rt_sigprocmask, 2 /* SIG_SETMASK */, (long)&empty_mask, 0, 8);
+    if (getenv("IK_DEBUG"))
+        fprintf(stderr, "[ik] worker tid=%u ktp=%llx sp=%llx pc=%llx\n", st->kt->tid,
+                (unsigned long long)ktp, (unsigned long long)st->sp,
+                (unsigned long long)st->kt->proc->thread_start);
     uint64_t pc = st->kt->proc->thread_start;
     ik_enter_thread(st->kt, pc, st->sp, st->regs);
     return nullptr;   // the guest thread ends with bsdthread_terminate
@@ -153,9 +166,9 @@ bool ik_deliver_signal(Thread* kt, int sig, const DarwinSiginfo* info, bool faul
     DarwinMcontext64 mc{};
     for (int i = 0; i < 29; ++i) mc.x[i] = f->x[i];
     mc.fp = f->x[29];
-    mc.lr = 0;
+    mc.lr = f->x[30];
     mc.sp = f->sp;
-    mc.pc = f->x[30];
+    mc.pc = f->ret_addr;   // the interrupted pc, not the guest lr
     mc.cpsr = (uint32_t)(f->nzcv & 0xf0000000u);
     memcpy(mc.v, f->v, 512);
     mc.fpsr = f->fpsr;
@@ -169,10 +182,15 @@ bool ik_deliver_signal(Thread* kt, int sig, const DarwinSiginfo* info, bool faul
         !ik_write(info_addr, &si, sizeof(si)))
         return true;
     if (sa.flags & D_SA_RESETHAND) p.sigactions[sig].handler = D_SIG_DFL;
+    if (getenv("IK_DEBUG"))
+        fprintf(stderr, "[ik] deliver sig=%d handler=%llx tramp=%llx sp=%llx ret=%llx\n", sig,
+                (unsigned long long)sa.handler, (unsigned long long)sa.tramp,
+                (unsigned long long)sp, (unsigned long long)f->ret_addr);
     f->x[0] = (uint64_t)sig;
     f->x[1] = info_addr;
     f->x[2] = sp;
-    f->x[30] = sa.tramp;   // the registered trampoline ends in sigreturn
+    f->x[30] = sa.tramp;     // handler lr: the trampoline ends in sigreturn
+    f->ret_addr = sa.handler;
     f->sp = sp;
     kt->restore_all = 1;
     p.n_signals++;
@@ -201,17 +219,26 @@ int ik_host_signal_c(Thread* kt, int sig, void* siginfo, void* ucontext) {
     const uint64_t pc = ld64(u + kUcPc);
     uint32_t insn = 0;
     ik_read(pc, &insn, 4);
+    if (getenv("IK_DEBUG"))
+        fprintf(stderr, "[ik] trap sig=%d pc=%llx insn=%08x sp=%llx x19=%llx far=%llx\n", sig,
+                (unsigned long long)pc, insn, (unsigned long long)ld64(u + kUcSp),
+                (unsigned long long)ld64(u + kUcRegs + 19 * 8),
+                (unsigned long long)ld64(u + 8));
     if (sig == 5 /* Linux SIGTRAP */ && insn == 0xd4201000u) {
         // Exception-path syscall: `brk #0x80` replaced an svc out of branch range.
         GuestFrame f{};
         frame_from_ucontext(ucontext, &f);
-        f.x[30] = pc + 4;
+        f.ret_addr = pc + 4;
         kt->frame = &f;
         kt->in_kernel = 1;
         ik_syscall_from_frame(kt);
         kt->in_kernel = 0;
         frame_to_ucontext(&f, ucontext);
         p.n_brk++;
+        if (getenv("IK_DEBUG"))
+            fprintf(stderr, "[ik] syscall nr=%llu ret=%llu err=%u resume=%llx pstate_out=%llx\n",
+                    (unsigned long long)(long)f.x[16], (unsigned long long)f.x[0], kt->err,
+                    (unsigned long long)f.ret_addr, (unsigned long long)f.nzcv);
         return 0;
     }
     if (kt->in_kernel) ik_die("kernel fault", sig);
@@ -293,6 +320,8 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
         return 0;
     }
     case 184: {  // sigreturn(ucontext_t *, int)
+        if (getenv("IK_DEBUG"))
+            fprintf(stderr, "[ik] sigreturn enter uc=%llx\n", (unsigned long long)a0);
         DarwinUcontext64 uc;
         DarwinMcontext64 mc;
         GuestFrame* f = kt->frame;
@@ -300,7 +329,8 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
             return ik_fail(kt, D_EFAULT);
         for (int i = 0; i < 29; ++i) f->x[i] = mc.x[i];
         f->x[29] = mc.fp;
-        f->x[30] = mc.pc;
+        f->x[30] = mc.lr;
+        f->ret_addr = mc.pc;
         f->sp = mc.sp;
         f->nzcv = mc.cpsr & 0xf0000000u;
         memcpy(f->v, mc.v, 512);
@@ -381,10 +411,11 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
         return pthread;
     }
     case 361: {  // bsdthread_terminate(freeaddr, freesize, port, joinsem)
-        if (a0 && a1) {
-            lx::sys2(lx::munmap, (long)a0, (long)a1);
-            p.regions.remove(a0, a1);
-        }
+        // The kernel runs on the interrupted thread's stack, so the stack
+        // cannot be unmapped here. Unregister it (the guest can no longer use
+        // it) and leak the pages until process exit — a documented
+        // simplification of this milestone.
+        if (a0 && a1) p.regions.remove(a0, a1);
         p.ipc.deallocate((uint32_t)a2);
         if (a3) p.ipc.sem_signal((uint32_t)a3, false);
         {
@@ -424,3 +455,10 @@ uint64_t ik_bsd_thread(Thread* kt, long nr, uint64_t a0, uint64_t a1, uint64_t a
 
 }  // namespace ik
 }  // namespace idroid
+
+// The assembly shim calls the C-linkage wrapper: the real handler lives in
+// the idroid::ik namespace with C++ linkage.
+extern "C" int ik_host_signal_c_shim(idroid::ik::Thread* kt, int sig, void* siginfo,
+                                     void* ucontext) {
+    return idroid::ik::ik_host_signal_c(kt, sig, siginfo, ucontext);
+}

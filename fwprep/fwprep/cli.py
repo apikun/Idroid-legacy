@@ -460,7 +460,7 @@ def cmd_all(args):
     print("extracted %d chunks -> %s; HFS+ header ok=%s block_size=%s total_blocks=%s" % (
         stats["chunks"], img, header.get("ok"), header.get("block_size"), header.get("total_blocks")))
     _write_report(args, {"ipsw": path, "identify": ident, "decrypt": report,
-                         "quick_check": checks, "extract": stats,
+                         "quick_check": report.get("quick_check"), "extract": stats,
                          "volume_header": header}, "_all")
     return 0
 

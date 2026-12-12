@@ -107,8 +107,10 @@ struct GuestFrame {
     uint8_t v[512];      // 272 v0..v31
     uint32_t fpsr;       // 784
     uint32_t fpcr;       // 788
+    uint64_t ret_addr;   // 792 where execution resumes: after the patched site,
+                         // the signal handler, or the sigreturn target
 };
-static_assert(sizeof(GuestFrame) == 792, "GuestFrame layout is shared with assembly");
+static_assert(sizeof(GuestFrame) == 800, "GuestFrame layout is shared with assembly");
 constexpr uint64_t kFrameSize = sizeof(GuestFrame);
 
 // ---- signal context handed to a Darwin handler -------------------------
