@@ -15,6 +15,14 @@ a 300-frame leak loop with RSS bound, and destroy/recreate — printing one
   the bridge bug `gfx_android_shutdown` used-before-declared was found and
   fixed by this check). Neither has ever been **executed** — a device run
   is still required before any on-device PASS may be claimed.
+- The full NDK build also now **succeeds and links** (`gradle
+  :app:assembleDebug` with SDK 34 + NDK r26.3): it caught and fixed the
+  CMake path (`../CMakeLists.txt`), missing `gradle.properties`
+  (`android.useAndroidX`), `new`/`delete` under `-DANDROID_STL=none`,
+  the missing `gfx_android_display_width/height` definitions, and swapped
+  green/white quadrant formulas in the audit shader. The compiled APK is
+  attached to the GitHub release; execution status is still NOT TESTED
+  until your device run.
 
 ## Build (Android Studio or command line)
 

@@ -58,13 +58,14 @@ static const char *kFS =
     "uniform vec2 u_size;\n"
     "void main(void) {\n"
     /* screen quadrants: top-left red, top-right green, bottom-left blue,
-     * bottom-right white (gl_FragCoord y=0 is the BOTTOM) */
+     * bottom-right white (gl_FragCoord y=0 is the BOTTOM; GL top half is
+     * the screen top half, no extra flip) */
     "    mediump vec2 p = gl_FragCoord.xy / u_size;\n"
     "    mediump vec2 q = step(vec2(0.5), p);\n"
-    "    mediump float r = q.y * (1.0 - q.x);\n"
-    "    mediump float g = q.x * (1.0 - q.y);\n"
-    "    mediump float b = (1.0 - q.x) * (1.0 - q.y);\n"
-    "    mediump float w = q.x * q.y;\n"
+    "    mediump float r = q.y * (1.0 - q.x);\n"   /* GL top-left     */
+    "    mediump float g = q.x * q.y;\n"            /* GL top-right    */
+    "    mediump float b = (1.0 - q.x) * (1.0 - q.y);\n" /* GL bot-left */
+    "    mediump float w = q.x * (1.0 - q.y);\n"    /* GL bottom-right */
     "    gl_FragColor = mix(vec4(r, g, b, 1.0), vec4(1.0), w);\n"
     "}\n";
 

@@ -93,12 +93,46 @@ was completed in this pass:
    PARTIALLY COMPLETE until the APK reports `AUDIT-VERDICT ALL-PASS`
    on a real device (commands in `gfx/android/README.md`).
 
-## 6. Reproduction
+## 6. Completion work (2026-12-12, third pass — full NDK build for the release)
+
+To ship the device-audit APK as a GitHub release, the project was built with
+a real Android toolchain (Gradle 8.7, SDK platform 34, build-tools 34.0.0,
+NDK r26.3, CMake 3.22.1, `gradle :app:assembleDebug`, arm64-v8a). A real
+build **links** the native library, not just compiles it, and that caught
+four more real bugs — each fixed and re-verified:
+
+1. `app/build.gradle.kts` pointed CMake at `../../CMakeLists.txt`
+   (= `gfx/CMakeLists.txt`, which does not exist) instead of
+   `../CMakeLists.txt` (`gfx/android/CMakeLists.txt`) — the APK could not
+   build from the committed project at all.
+2. `gfx/android/gradle.properties` was missing entirely; the Gradle build
+   failed at `checkDebugAarMetadata` (`android.useAndroidX` not enabled).
+3. `gfx_android.cpp` used `new`/`delete` — undefined symbols under
+   `-DANDROID_STL=none` — and never defined the header-declared
+   `gfx_android_display_width/height`. Replaced with `calloc`/`free` (the
+   bridge is STL-free by design; `calloc` zero-init also makes the
+   early-goto cleanup path safe) and added the two definitions.
+4. The audit shader's green/white quadrant formulas were swapped (green
+   would render bottom-right, white top-right), so the `glReadPixels`
+   quadrant check would have FAILED on a real device. Corrected to match
+   the documented RGBW layout (top-left red, top-right green, bottom-left
+   blue, bottom-right white).
+
+Post-fix state: `gradle :app:assembleDebug` → BUILD SUCCESSFUL
+(app-debug.apk, arm64-v8a `libgfx_audit.so` present, debug-signed);
+`make -C gfx android-cc` PASS (shim `stdlib.h` gained `calloc`);
+host suites still 942/0 + 100/0. **Statuses unchanged by design**: Android
+Surface and Android presentation remain **NOT TESTED** until the APK
+reports `AUDIT-VERDICT ALL-PASS` on a real device; verdicts stay
+PARTIALLY COMPLETE.
+
+## 7. Reproduction
 
 ```sh
 make -C gfx test          # 942 + 100 checks, 0 failures (host)
 make -C gfx run-aarch64   # 46 checks, 0 failures (qemu-aarch64, static musl)
 make -C gfx android-cc    # Android bridge + harness compile-check (aarch64-android)
+cd gfx/android && gradle :app:assembleDebug   # real NDK APK build (SDK 34 + NDK r26)
 ```
 ARM64 note: `tests/gfx_test_a64` is a statically linked aarch64 ELF
 (`file` confirms) executed by `qemu-aarch64 11.1.4` — the same execution

@@ -25,7 +25,9 @@ android {
     }
     externalNativeBuild {
         cmake {
-            path = file("../../CMakeLists.txt")
+            /* gfx/android/CMakeLists.txt — resolved relative to the app
+             * module dir (gfx/android/app), so one level up, not two. */
+            path = file("../CMakeLists.txt")
             version = "3.22.1"
         }
     }

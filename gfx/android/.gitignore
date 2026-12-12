@@ -1,0 +1,6 @@
+# Android build outputs — never commit build artifacts.
+.gradle/
+app/.cxx/
+app/build/
+build/
+local.properties

@@ -27,6 +27,12 @@
 #include <EGL/eglext.h>
 #include <GLES2/gl2.h>
 #include <android/native_window.h>
+#include <stdlib.h>
+
+/* The bridge is built with -DANDROID_STL=none (no libc++): no new/
+ * delete, no STL. calloc zero-initializes every field, which is also
+ * what makes the early-goto cleanup path safe: EGL_NO_DISPLAY,
+ * EGL_NO_SURFACE and EGL_NO_CONTEXT are all 0 in EGL. */
 
 struct gfx_android_display {
     EGLDisplay display;
@@ -47,7 +53,9 @@ static const EGLint kCfgAttribs[] = {
 
 struct gfx_android_display *gfx_android_init(ANativeWindow *window) {
     if (!window) return NULL;
-    auto *d = new gfx_android_display();
+    struct gfx_android_display *d =
+        (struct gfx_android_display *)calloc(1, sizeof(*d));
+    if (!d) return NULL;
     d->window = window;
     ANativeWindow_acquire(window);
     d->display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
@@ -85,7 +93,7 @@ void gfx_android_shutdown(struct gfx_android_display *d) {
         eglTerminate(d->display);
     }
     if (d->window) ANativeWindow_release(d->window);
-    delete d;
+    free(d);
 }
 
 /* Presentation on the device: real eglSwapBuffers. The gfx module's
@@ -119,6 +127,14 @@ bool gfx_android_read_frame(struct gfx_android_display *d, int x, int y,
     if (!d || !d->ok || !out_rgba) return false;
     glReadPixels(x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, out_rgba);
     return glGetError() == GL_NO_ERROR;
+}
+
+int gfx_android_display_width(const struct gfx_android_display *d) {
+    return d ? d->width : 0;
+}
+
+int gfx_android_display_height(const struct gfx_android_display *d) {
+    return d ? d->height : 0;
 }
 
 #else
