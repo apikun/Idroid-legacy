@@ -18,9 +18,18 @@ Milestones 5–6: the kernel boots **real iOS 7.1.2 apps through the real
 dyld-210 and the real shared cache** (`mount` full link-edit + initializers,
 `launchctl` 37-image cache-resident graph), and the **psynch pthread
 synchronization family is implemented** (mutex handoff, condition variables,
-rw locks) with a contended two-thread guest test passing. See
+rw locks) with a contended two-thread guest test passing. The **graphics
+milestones** (Framebuffer and Basic Graphics; EAGL Compatibility) are
+**IMPLEMENTED and TESTED** as the portable `gfx/` module — framebuffer
+(formats/stride/rotation/swap), a GLES 2.0 software subset with a GLSL ES
+1.00 interpreter, and the EAGL context/drawable/present model — 942-check
+host suite and a 37-check static-aarch64 suite under qemu-aarch64, all
+green. The Android Surface bridge (`gfx/gfx_android.cpp`) is written but
+**NOT TESTED**: no ARM64 Android device or NDK exists in the development
+environment. See
 [docs/ARCHITECTURE-MILESTONE-5-6.md](docs/ARCHITECTURE-MILESTONE-5-6.md),
-[docs/TEST-REPORT-MILESTONE-5-6.md](docs/TEST-REPORT-MILESTONE-5-6.md) and
+[docs/TEST-REPORT-MILESTONE-5-6.md](docs/TEST-REPORT-MILESTONE-5-6.md),
+[docs/TEST-REPORT-GRAPHICS.md](docs/TEST-REPORT-GRAPHICS.md) and
 [docs/COMPATIBILITY-MATRIX.md](docs/COMPATIBILITY-MATRIX.md).
 
 ## What is proven so far (all against the real 11D257 IPSW)
@@ -64,6 +73,10 @@ Architecture: [docs/ARCHITECTURE-MILESTONE-2.md](docs/ARCHITECTURE-MILESTONE-2.m
 fwprep/    Milestone 1+2 utility (Python): download → identify → decrypt → extract,
            plus HFS+/decmpfs reading, Mach-O survey, syscall recovery
 macho/     Milestone 2 loader core (C++17): parse/validate/map/entry + CLI + tests
+ikernel/   Milestones 3–6 kernel (ARM64 musl): BSD layer, signals, Mach IPC,
+           dyld/shared-cache boot, psynch; guest test programs
+gfx/       Graphics milestones: framebuffer, GLES 2.0 software subset,
+           EAGL compatibility + Android bridge (NOT TESTED on device) + tests
 scripts/   evidence generators (docs tables come from the JSON reports)
 docs/      architecture docs, survey and syscall tables, test reports, matrix,
            JSON evidence under docs/reports/

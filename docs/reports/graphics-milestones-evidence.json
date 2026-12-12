@@ -1,0 +1,69 @@
+{
+  "report": "graphics-milestones-evidence",
+  "generated": "2026-12-12",
+  "scope": "Framebuffer and Basic Graphics + EAGL Compatibility (audit-driven)",
+  "baseline_audit": {
+    "grep_pattern": "eagl|framebuffer|glGen|glCreate|EGL_|ANativeWindow|CAEAGLLayer|glClear|glDrawArrays",
+    "grep_scope": "*.c *.cpp *.h *.S (whole repo, .git excluded)",
+    "matches_before": 0,
+    "conclusion": "both graphics milestones had no implementation before this work (COMPATIBILITY-MATRIX rows NOT STARTED)"
+  },
+  "implementation": {
+    "module": "gfx/",
+    "files": [
+      "gfx/gfx.h", "gfx/gfx_core.cpp", "gfx/gles2.h", "gfx/gles2_int.h",
+      "gfx/gles2.cpp", "gfx/gles2_shader.cpp", "gfx/gles2_raster.cpp",
+      "gfx/eagl.h", "gfx/eagl.cpp", "gfx/gfx_android.cpp",
+      "gfx/Makefile", "gfx/README.md",
+      "gfx/tests/gfx_test.cpp", "gfx/tests/gfx_test_a64.cpp"
+    ],
+    "android_bridge_status": "source present; compiled only for __ANDROID__; never compiled or run; NOT TESTED"
+  },
+  "tests": [
+    {
+      "suite": "host audit suite",
+      "command": "make -C gfx test",
+      "checks": 942,
+      "failures": 0,
+      "covers": [
+        "surface lifecycle + refcounts + allocation balance",
+        "framebuffer alloc/stride(64B align)/bounds-checked pixel writes",
+        "formats RGBA8888/BGRA8888(memory order)/RGB565(quantization exact)",
+        "RGBW quadrant test pattern",
+        "rotation 90/180 physical placement + viewport clamping",
+        "GLES init (ES1 refused, ES2/ES3 accepted), error queue semantics",
+        "shader compile good/bad/unknown-function/missing-output",
+        "program link + locations + deferred shader deletion",
+        "buffers/textures GL error semantics",
+        "colored triangle render + interpolated pixel verification",
+        "FBO renderbuffer storage + completeness + readPixels",
+        "depth test (near quad wins, red-only ring intact)",
+        "NEAREST texture sampling in all four quadrants",
+        "EAGL drawable storage/present/frame counter",
+        "drawable resize invalidation (generation counter)",
+        "present after drawable release refuses cleanly",
+        "no-tearing double-buffer loop (12 frames)",
+        "context zoo cleanup (50 iterations, allocation balance)",
+        "200-frame repeated render leak check (stable allocations)",
+        "two-context isolation + per-context rendering"
+      ]
+    },
+    {
+      "suite": "aarch64 static musl under qemu-aarch64 11.1.4",
+      "command": "make -C gfx run-aarch64",
+      "checks": 37,
+      "failures": 0,
+      "binary": "tests/gfx_test_a64 (ELF 64-bit LSB executable, ARM aarch64, statically linked)"
+    }
+  ],
+  "regression_after": {
+    "ikernel_guest_tests": {"t_probe": 7, "t_mach": 42, "t_signal": 51, "t_thread": 61, "t_pthread": 71},
+    "ik_ipc_host_test": "ALL PASS (0 failures)",
+    "macho_suite": "57 checks, 0 failures"
+  },
+  "honest_limits": {
+    "gles_backend": "software reference subset; no mipmaps/lines/scissor/stencil; blending limited to SRC_ALPHA pair; GLSL ES 1.00 subset only",
+    "android_presentation": "NOT TESTED — no ARM64 Android device or NDK in the sandbox",
+    "sharegroup": "identity metadata only; no cross-context GL object sharing"
+  }
+}

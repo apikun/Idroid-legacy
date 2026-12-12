@@ -55,8 +55,8 @@ lives in `docs/TEST-REPORT-MILESTONE-1.md`.
 | Mach-O execution on device | No | No | **BLOCKED** (no ARM64 Android hardware) |
 | Process/thread model for iOS 7 userspace | No | No | NOT STARTED |
 | IOKit compatibility (iOS 7 registry) | No | No | NOT STARTED |
-| Framebuffer / SurfaceFlinger bridge | No | No | NOT STARTED |
-| EAGL / OpenGL ES bridge | No | No | NOT STARTED |
+| Framebuffer / SurfaceFlinger bridge | Partial | gfx module: RGBA8888/BGRA8888/RGB565 surfaces, double-buffered framebuffer, stride alignment, bounds-checked pixel ops, pattern, rotation, swap | **TESTED** (host 942-check + aarch64 37-check suites); Android surface path NOT TESTED |
+| EAGL / OpenGL ES bridge | Partial | gfx module: EAGL contexts (ES1 refused), sharegroup identity, CAEAGLLayer drawable, renderbufferStorage:fromDrawable, presentRenderbuffer, GLES 2.0 software subset (shaders/rasterizer/textures/FBO/depth/blend) | **TESTED** (host + qemu-aarch64 suites); on-device presentation NOT TESTED |
 | IOSurface | No | No | NOT STARTED |
 | CoreAnimation compositing | No | No | NOT STARTED |
 | Touch input translation | No | No | NOT STARTED |

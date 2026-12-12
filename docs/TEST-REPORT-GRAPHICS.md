@@ -1,0 +1,76 @@
+# Graphics Milestones Verification Audit (Framebuffer + EAGL)
+
+Date: 2026-12-12 · Auditor: automated, per the user-supplied audit spec ·
+Test environment: Linux x86_64 sandbox (g++ 14), qemu-aarch64 11.1.4 for the
+ARM64 runs. **No ARM64 Android device exists in this environment.**
+
+## 0. Baseline audit (before this work)
+
+`grep -rn` over every `.c/.cpp/.h/.S` file in the repository for
+`eagl|framebuffer|glGen|glCreate|EGL_|ANativeWindow|CAEAGLLayer|glClear|glDrawArrays`
+returned **zero matches** before this milestone: neither the
+Framebuffer/Basic-Graphics milestone nor the EAGL milestone had any
+implementation. `docs/COMPATIBILITY-MATRIX.md` listed both rows as
+`NOT STARTED`. Both verdicts at audit time were therefore
+**MILESTONE INCOMPLETE**, and the fix was to implement the layers from
+scratch (this document).
+
+## 1. Milestone: Framebuffer and Basic Graphics — final report
+
+| Feature | Status | Evidence |
+| --- | --- | --- |
+| Android Surface | **NOT TESTED** | `gfx/gfx_android.cpp` (EGL + ANativeWindow bridge) written; compiles only for `__ANDROID__`; never compiled or executed — no device/NDK in sandbox |
+| Framebuffer allocation | **PASS** | `gfx_test` "[F] surface lifecycle", "[F] framebuffer allocation": create/destroy/resize, refcounts, allocation balance via `gfx_live_allocations()`; invalid dims/formats rejected |
+| Pixel formats and stride | **PASS** | RGBA8888/BGRA8888/RGB565 round-trips verified byte-exact (BGRA memory order checked raw); 565 quantization (248,252,248) exact; stride `align(width*bpp, 64)` verified (100 px → 448 B) and row isolation proven (write last pixel of row 0, row 1 untouched) |
+| GLES initialization | **PASS** | ES1 context creation refused (`gles2_context_create(1)==NULL`), ES2/ES3 accepted; GL calls without a current context are safe no-ops; init errors reported via `glGetError` |
+| Rendering | **PASS** | Colored triangle rendered through shader pipeline; vertex-interpolated colors verified at three interior pixels (tol 12–45); texture-mapped quad with NEAREST sampling verified in all four quadrants; depth test verified (nearer green quad wins, red-only ring intact); FBO render-to-renderbuffer verified |
+| Android presentation | **NOT TESTED** | no device; the software present path (`gfx_fb_swap`, `eagl_present_renderbuffer`) is verified by pixel checks against the presented buffer, but `eglSwapBuffers` has never run |
+| Synchronization | **PASS** | double-buffer swap: front buffer always holds one whole frame (12-frame alternating-pattern loop, corners must match); present after drawable release refuses cleanly (binding registry detaches renderbuffers); present after resize refuses via the fb generation counter |
+| Orientation and resizing | **PASS** | ROT_90/ROT_180 physical placement verified byte-exact on the front buffer; logical readback symmetric; viewport clamps writes; framebuffer resize updates dims and resets viewport |
+
+**Verdict: MILESTONE PARTIALLY COMPLETE** — every testable item passes
+(942-check host suite + 37-check aarch64 suite); Android Surface and Android
+presentation remain NOT TESTED until a device run.
+
+## 2. Milestone: EAGL Compatibility — final report
+
+| Feature | Status | Evidence |
+| --- | --- | --- |
+| EAGLContext | **PASS** | create/destroy balanced (`gfx_live_allocations()` back to baseline); invalid creation refused: ES1 → NULL, bogus enum 42 → NULL; double destroy refused via live-context registry |
+| Context switching | **PASS** | make-current/get-current round-trips; A↔B↔NULL switching; per-context object isolation (`live_objects`); destroying the current context clears the current safely; stale handles refused without a crash; two contexts render different colors into their own drawables |
+| OpenGL ES rendering | **PASS** | shaders compile (good + 3 bad cases all produce info logs: syntax error, unknown function `sin` at compile time, missing `gl_Position`); programs link (missing-attach → log); buffers/textures with GL error semantics; colored triangle renders and matches expected interpolated pixels |
+| Drawable management | **PASS** | drawable create/resize/release with refcounts; `renderbufferStorage:fromDrawable` requires the context to be current (wrong context refused); present increments the frame counter; resize invalidates storage (generation counter), re-attach restores presents |
+| Resource management | **PASS** | 50-iteration context zoo loop (2 shaders, program, 4 buffers, 2 textures, 2 renderbuffers, 1 FBO per iteration) returns `gfx_live_allocations()` to baseline every iteration; 200-frame render loop has a stable allocation count after warm-up (no leak); object counts verified after partial deletes (GL deferred-deletion semantics for attached shaders) |
+
+**Verdict: MILESTONE PARTIALLY COMPLETE** — all testable items pass; the
+on-device presentation path of the drawable is NOT TESTED.
+
+## 3. Combined verdict
+
+**MILESTONE 5 INCOMPLETE → implemented → now PARTIALLY COMPLETE.**
+**MILESTONE 6 INCOMPLETE → implemented → now PARTIALLY COMPLETE.**
+
+Before this audit both milestones had no code at all (see §0). Both are now
+implemented with automated suites, but the two Android items can only be
+closed by a run on real hardware.
+
+## 4. What a device run must exercise to close the remaining items
+
+1. `gfx_android_init` with a real `ANativeWindow` (surface creation).
+2. `renderbufferStorage:fromDrawable` + draw + `eglSwapBuffers` on the
+   device display (real presentation, no black screen).
+3. `gfx_android_handle_surface_change` across a rotation (resize path).
+4. Surface destroy/recreate while the context is alive (lifecycle test).
+5. A red/green/blue/white quadrant pattern rendered via the EAGL path and
+   checked on-screen.
+
+## 5. Reproduction
+
+```sh
+make -C gfx test          # 942 checks, 0 failures (host)
+make -C gfx run-aarch64   # 37 checks, 0 failures (qemu-aarch64, static musl)
+```
+ARM64 note: `tests/gfx_test_a64` is a statically linked aarch64 ELF
+(`file` confirms) executed by `qemu-aarch64 11.1.4` — the same execution
+model as the ikernel guest tests. Guest logic runs as real ARM64 machine
+code; there is no instruction-level emulation of guest logic.
