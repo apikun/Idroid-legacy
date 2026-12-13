@@ -132,7 +132,10 @@ the last fix.
 
 The APK attached to the earlier `v0.7.0-device-audit` release was built
 with Gradle and the NDK and is not affected by items 2 to 4; it does
-contain bug 1 and would have failed its first audit item on a device.
+contain bug 1. That APK itself was never run: on the emulator the same
+call returns no config and the audit stops at its first item, and how a
+phone's EGL treats a NULL count is unknown. The `v0.7.1-device-audit`
+release carries the fixed build.
 
 ## What a device run must still exercise
 
