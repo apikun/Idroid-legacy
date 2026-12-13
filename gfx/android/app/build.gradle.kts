@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
@@ -10,12 +9,12 @@ android {
         applicationId = "com.idroid.gfx"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "0.7.1"
         ndk {
             /* the audit targets the same architecture family as the
              * iDroid Legacy compatibility kernel: ARM64 */
-            abiFilters += listOf("arm64-v8a")
+            abiFilters += listOf("arm64-v8a", "x86_64", "x86")
         }
         externalNativeBuild {
             cmake {
@@ -35,7 +34,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     packaging { resources.excludes += "/META-INF/*" }
 }
 

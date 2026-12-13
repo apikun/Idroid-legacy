@@ -1,0 +1,209 @@
+{
+  "milestone": "Milestone 8: Touch input translation",
+  "date": "2026-12-13",
+  "evidence_class": "EMULATOR (not a physical device)",
+  "environment": {
+    "emulator": "Android emulator 37.3.10.0 (build_id 16970787), headless",
+    "system_image": "system-images;android-29;default;x86 (Android 10, QSR1.210820.001)",
+    "abi": "x86 (32-bit)",
+    "cpu": "software emulation (TCG, ANDROID_I_WANT_MY_TCG=yes), no KVM",
+    "gpu": "SwiftShader (swiftshader_indirect), no hardware GPU",
+    "display": "768x1280, 320 dpi; app surface 768x1136",
+    "apk": "idroid-gfx-audit-debug.apk, versionCode 2 (0.7.1), script build (build-apk.sh)"
+  },
+  "graphics_audit": {
+    "checks": 14,
+    "failures": 0,
+    "items": [
+      {
+        "item": "android_surface",
+        "result": "PASS"
+      },
+      {
+        "item": "gles_init",
+        "result": "PASS"
+      },
+      {
+        "item": "render",
+        "result": "PASS"
+      },
+      {
+        "item": "android_presentation",
+        "result": "PASS"
+      },
+      {
+        "item": "readback_verification",
+        "result": "PASS"
+      },
+      {
+        "item": "resize_query",
+        "result": "PASS"
+      },
+      {
+        "item": "resize_render",
+        "result": "PASS"
+      },
+      {
+        "item": "resize_present",
+        "result": "PASS"
+      },
+      {
+        "item": "leak_loop",
+        "result": "PASS"
+      },
+      {
+        "item": "leak_rss",
+        "result": "PASS"
+      },
+      {
+        "item": "surface_destroy",
+        "result": "PASS"
+      },
+      {
+        "item": "surface_recreate",
+        "result": "PASS"
+      },
+      {
+        "item": "recreate_render",
+        "result": "PASS"
+      },
+      {
+        "item": "recreate_present",
+        "result": "PASS"
+      }
+    ],
+    "verdicts": [
+      "AUDIT-VERDICT ALL-PASS"
+    ]
+  },
+  "screenshot_quadrants": {
+    "top-left": {
+      "rgb": [
+        255,
+        0,
+        0
+      ],
+      "expected": [
+        255,
+        0,
+        0
+      ],
+      "matches": true
+    },
+    "top-right": {
+      "rgb": [
+        0,
+        255,
+        0
+      ],
+      "expected": [
+        0,
+        255,
+        0
+      ],
+      "matches": true
+    },
+    "bottom-left": {
+      "rgb": [
+        0,
+        0,
+        255
+      ],
+      "expected": [
+        0,
+        0,
+        255
+      ],
+      "matches": true
+    },
+    "bottom-right": {
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "expected": [
+        255,
+        255,
+        255
+      ],
+      "matches": true
+    }
+  },
+  "screenshot_quadrants_match": true,
+  "touch_audit": {
+    "injected": [
+      "adb shell input swipe 100 200 600 1000 500",
+      "adb shell input tap 384 568"
+    ],
+    "items": [
+      {
+        "item": "touch_down",
+        "result": "PASS"
+      },
+      {
+        "item": "touch_move",
+        "result": "PASS"
+      },
+      {
+        "item": "touch_up",
+        "result": "PASS"
+      },
+      {
+        "item": "touch_coordinates",
+        "result": "PASS"
+      }
+    ],
+    "verdicts": [
+      "TOUCH-VERDICT ALL-PASS",
+      "TOUCH-VERDICT ALL-PASS"
+    ],
+    "events_logged": 22,
+    "began": 2,
+    "moved": 18,
+    "ended": 2,
+    "cancelled": 0,
+    "all_in_bounds": true
+  },
+  "mapping_check": {
+    "surface_px": [
+      768,
+      1136
+    ],
+    "ios_points": [
+      320.0,
+      568.0
+    ],
+    "scale": 0.416667,
+    "swipe_begin_expected": [
+      41.667,
+      130.667
+    ],
+    "swipe_begin_logged": [
+      41.7,
+      130.7
+    ],
+    "swipe_end_expected": [
+      250.0,
+      464.0
+    ],
+    "swipe_end_logged": [
+      250.0,
+      464.0
+    ],
+    "tap_expected": [
+      160.0,
+      284.0
+    ],
+    "tap_logged": [
+      160.0,
+      284.0
+    ],
+    "matches": true
+  },
+  "not_exercised_on_the_emulator": [
+    "tap counting (tap_count 2+): adb shell input cannot deliver two taps within the 0.35 s window",
+    "multi-touch and ACTION_CANCEL: adb shell input injects one pointer only; both are covered by the host and qemu-aarch64 suites",
+    "real digitizer pressure/size: injected events report pressure 1.0 and size 1.0, so radius reads the 160 pt maximum"
+  ]
+}

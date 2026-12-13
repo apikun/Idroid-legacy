@@ -24,14 +24,18 @@
  * compiles cleanly against the NDK sysroot without libc++ (verified by
  * the aarch64-linux-android cross-compile check in the sandbox).
  */
+#include "../touch.h"
 #include "gfx_android.h"
 
+#include <EGL/egl.h>
 #include <GLES2/gl2.h>
 #include <android/log.h>
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
 #include <fcntl.h>
 #include <jni.h>
+#include <math.h>
+#include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
 
@@ -171,7 +175,14 @@ extern "C" int gfx_audit_run(ANativeWindow *window) {
 
     /* 1 + 2: surface acquisition and GLES init */
     gfx_android_display *d = gfx_android_init(window);
-    audit("android_surface", d != NULL);
+    if (!d) {
+        ALOGI("android_surface: window=%p failed at %s (info %d) egl=0x%x",
+              (void *)window, gfx_android_last_fail_step(),
+              gfx_android_last_fail_info(), (unsigned)eglGetError());
+        audit("android_surface", false, gfx_android_last_fail_step());
+    } else {
+        audit("android_surface", true);
+    }
     audit("gles_init", d != NULL); /* context+current are part of init */
     if (!d) {
         ALOGI("AUDIT-VERDICT %d-FAILURES", g_failures);
@@ -179,7 +190,8 @@ extern "C" int gfx_audit_run(ANativeWindow *window) {
     }
     int w = gfx_android_display_width(d);
     int h = gfx_android_display_height(d);
-    ALOGI("surface %dx%d", w, h);
+    ALOGI("surface %dx%d config=%s", w, h,
+          gfx_android_config_has_alpha() ? "RGBA8888" : "RGB888");
 
     /* 3: render the RGBW quadrant pattern */
     bool rendered = render_pattern(w, h);
@@ -238,7 +250,111 @@ extern "C" int gfx_audit_run(ANativeWindow *window) {
     return g_failures;
 }
 
-/* ---------- JNI glue called from MainActivity.kt ---------- */
+/* ---------- Milestone 8: touch input bridge ---------- */
+
+static gfx_touch_config g_touch;
+static int g_touch_down, g_touch_move, g_touch_up, g_touch_cancel;
+static float g_touch_scale; /* iOS points per Android pixel */
+static float g_touch_off_x, g_touch_off_y;
+static float g_touch_last_raw_x, g_touch_last_raw_y;
+static float g_touch_last_x, g_touch_last_y;
+static bool g_touch_mapped_ok;
+static int g_touch_bad_rc; /* result of an UP for an unknown pointer */
+
+static const char *phase_name(uint32_t phase) {
+    switch (phase) {
+    case GFX_TOUCH_PHASE_BEGAN: return "began";
+    case GFX_TOUCH_PHASE_MOVED: return "moved";
+    case GFX_TOUCH_PHASE_STATIONARY: return "stationary";
+    case GFX_TOUCH_PHASE_ENDED: return "ended";
+    case GFX_TOUCH_PHASE_CANCELLED: return "cancelled";
+    }
+    return "?";
+}
+
+/* Configure the mapping for a surface of the given pixel size. Returns
+ * 0 on success. */
+extern "C" int gfx_input_open(float surface_w, float surface_h) {
+    gfx_touch_default_config(&g_touch);
+    g_touch.android_width = surface_w;
+    g_touch.android_height = surface_h;
+    if (!gfx_touch_init(&g_touch)) return -1;
+    float sx = g_touch.ios_width / surface_w, sy = g_touch.ios_height / surface_h;
+    g_touch_scale = sx < sy ? sx : sy;
+    g_touch_off_x = (g_touch.ios_width - surface_w * g_touch_scale) * 0.5f;
+    g_touch_off_y = (g_touch.ios_height - surface_h * g_touch_scale) * 0.5f;
+    g_touch_down = g_touch_move = g_touch_up = g_touch_cancel = 0;
+    g_touch_mapped_ok = true;
+    g_touch_bad_rc = 0;
+    return 0;
+}
+
+/* Feed one flattened Android sample. Returns the translator's result. */
+extern "C" int gfx_input_push(int action, int pointer_id, float x, float y,
+                              float pressure, float size, int tool,
+                              int64_t time_ns) {
+    gfx_android_touch_sample s;
+    memset(&s, 0, sizeof(s));
+    s.action = action;
+    s.pointer_id = pointer_id;
+    s.x = x;
+    s.y = y;
+    s.pressure = pressure;
+    s.size = size;
+    s.tool_type = tool;
+    s.time_ns = time_ns;
+    gfx_touch_event e;
+    int rc = gfx_touch_push(&s, &e);
+    if (rc < 0) {
+        ALOGI("TOUCH rejected action=%d id=%d rc=%d", action, pointer_id, rc);
+        g_touch_bad_rc = rc;
+        return rc;
+    }
+    if (rc == 0) return 0; /* below the movement threshold */
+    /* every cancelled contact shares the same mapping check */
+    float ex = x * g_touch_scale + g_touch_off_x;
+    float ey = y * g_touch_scale + g_touch_off_y;
+    if (e.phase != GFX_TOUCH_PHASE_CANCELLED &&
+        (fabsf(e.x - ex) > 0.01f || fabsf(e.y - ey) > 0.01f))
+        g_touch_mapped_ok = false;
+    g_touch_last_raw_x = x;
+    g_touch_last_raw_y = y;
+    g_touch_last_x = e.x;
+    g_touch_last_y = e.y;
+    switch (e.phase) {
+    case GFX_TOUCH_PHASE_BEGAN: g_touch_down++; break;
+    case GFX_TOUCH_PHASE_MOVED: g_touch_move++; break;
+    case GFX_TOUCH_PHASE_ENDED: g_touch_up++; break;
+    case GFX_TOUCH_PHASE_CANCELLED: g_touch_cancel++; break;
+    }
+    ALOGI("TOUCH phase=%s id=%u x=%.1f y=%.1f radius=%.1f tap=%u in_bounds=%d",
+          phase_name(e.phase), e.touch_id, e.x, e.y, e.radius, e.tap_count,
+          (int)e.in_bounds);
+    return rc;
+}
+
+/* Report the touch items of the audit. Returns the failure count. */
+extern "C" int gfx_input_report(void) {
+    int before = g_failures;
+    ALOGI("=== gfx touch audit (surface %.0fx%.0f px -> %.0fx%.0f pt, "
+          "scale %.4f) ===",
+          g_touch.android_width, g_touch.android_height, g_touch.ios_width,
+          g_touch.ios_height, g_touch_scale);
+    audit("touch_down", g_touch_down > 0);
+    audit("touch_move", g_touch_move > 0);
+    audit("touch_up", g_touch_up > 0);
+    audit("touch_coordinates",
+          g_touch_mapped_ok && g_touch_down > 0 &&
+              g_touch_last_x >= -0.01f && g_touch_last_x <= g_touch.ios_width + 0.01f &&
+              g_touch_last_y >= -0.01f && g_touch_last_y <= g_touch.ios_height + 0.01f);
+    ALOGI("touch totals: began=%d moved=%d ended=%d cancelled=%d", g_touch_down,
+          g_touch_move, g_touch_up, g_touch_cancel);
+    if (g_failures == before) ALOGI("TOUCH-VERDICT ALL-PASS");
+    else ALOGI("TOUCH-VERDICT %d-FAILURES", g_failures - before);
+    return g_failures - before;
+}
+
+/* ---------- JNI glue called from GfxAuditActivity.java ---------- */
 
 extern "C" JNIEXPORT jint JNICALL
 Java_com_idroid_gfx_GfxAuditActivity_nativeAudit(JNIEnv *env, jclass,
@@ -248,4 +364,25 @@ Java_com_idroid_gfx_GfxAuditActivity_nativeAudit(JNIEnv *env, jclass,
     int rc = gfx_audit_run(window);
     ANativeWindow_release(window);
     return rc;
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_idroid_gfx_GfxAuditActivity_nativeTouchOpen(JNIEnv *, jclass,
+                                                     jfloat w, jfloat h) {
+    return gfx_input_open(w, h);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_idroid_gfx_GfxAuditActivity_nativeTouch(JNIEnv *, jclass, jint action,
+                                                 jint pointerId, jfloat x,
+                                                 jfloat y, jfloat pressure,
+                                                 jfloat size, jint tool,
+                                                 jlong timeNs) {
+    return gfx_input_push(action, pointerId, x, y, pressure, size, tool,
+                          timeNs);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_idroid_gfx_GfxAuditActivity_nativeTouchReport(JNIEnv *, jclass) {
+    return gfx_input_report();
 }

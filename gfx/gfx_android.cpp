@@ -1,11 +1,14 @@
 /* gfx_android.cpp — Android Surface bridge (EGL + ANativeWindow).
  *
- * STATUS: HONESTLY NOT TESTED. This file compiles ONLY for Android builds
- * (NDK headers: <android/native_window.h>, <EGL/egl.h>, <EGL/eglext.h>);
- * no ARM64 Android device or NDK build environment exists in the
- * development sandbox, so NONE of this code has been compiled or executed.
+ * Builds only for Android (NDK or AOSP headers: <android/native_window.h>,
+ * <EGL/egl.h>, <EGL/eglext.h>).
+ *
+ * STATUS: PASS on the Android emulator only (Android 10 x86 image,
+ * software CPU and SwiftShader GL; see docs/TEST-REPORT-GRAPHICS.md).
+ * NOT TESTED on a physical ARM64 device.
+ *
  * It implements the glue the audit's "Android Surface Integration" and
- * "Android presentation" items require on a real device:
+ * "Android presentation" items need:
  *
  *   gfx_android_surface_from_window  ANativeWindow -> gfx_surface wrapper
  *   gfx_android_init                 EGL context with GLES 2.0
@@ -44,34 +47,73 @@ struct gfx_android_display {
     bool ok;
 };
 
+/* Last EGL call gfx_android_init failed in, for diagnostics. */
+static const char *g_fail_step;
+static int g_fail_info; /* e.g. the number of matching configs */
+static bool g_config_has_alpha; /* RGBA 8/8/8/8, else the RGB 8/8/8 fallback */
+
+const char *gfx_android_last_fail_step(void) {
+    return g_fail_step;
+}
+
+int gfx_android_last_fail_info(void) {
+    return g_fail_info;
+}
+
+int gfx_android_config_has_alpha(void) {
+    return g_config_has_alpha;
+}
+
 static const EGLint kCtxAttribs[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
 static const EGLint kCfgAttribs[] = {
     EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
     EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
     EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
     EGL_NONE};
+static const EGLint kCfgAttribsNoAlpha[] = {
+    EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+    EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+    EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_NONE};
 
 struct gfx_android_display *gfx_android_init(ANativeWindow *window) {
     if (!window) return NULL;
+    EGLint n = 0; /* declared up front: goto must not skip an initializer */
     struct gfx_android_display *d =
         (struct gfx_android_display *)calloc(1, sizeof(*d));
     if (!d) return NULL;
     d->window = window;
     ANativeWindow_acquire(window);
+    g_fail_step = "eglGetDisplay";
     d->display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
-    if (d->display == EGL_NO_DISPLAY || !eglInitialize(d->display, NULL, NULL))
-        goto fail;
-    if (!eglChooseConfig(d->display, kCfgAttribs, &d->config, 1, NULL) ||
-        d->config == EGL_NO_CONFIG_KHR)
-        goto fail;
+    if (d->display == EGL_NO_DISPLAY) goto fail;
+    g_fail_step = "eglInitialize";
+    if (!eglInitialize(d->display, NULL, NULL)) goto fail;
+    g_fail_step = "eglChooseConfig";
+    if (!eglChooseConfig(d->display, kCfgAttribs, &d->config, 1, &n) || n != 1) {
+        /* RGBA 8/8/8/8 is the usual window format; fall back to a
+         * config without alpha for drivers that expose none. */
+        g_fail_info = n;
+        n = 0;
+        if (!eglChooseConfig(d->display, kCfgAttribsNoAlpha, &d->config, 1,
+                             &n) ||
+            n != 1)
+            goto fail;
+        g_config_has_alpha = false;
+    } else {
+        g_config_has_alpha = true;
+    }
+    g_fail_step = "eglCreateWindowSurface";
     d->surface = eglCreateWindowSurface(d->display, d->config,
                                         (EGLNativeWindowType)window, NULL);
     if (d->surface == EGL_NO_SURFACE) goto fail;
+    g_fail_step = "eglCreateContext";
     d->context = eglCreateContext(d->display, d->config, EGL_NO_CONTEXT,
                                   kCtxAttribs);
     if (d->context == EGL_NO_CONTEXT) goto fail;
+    g_fail_step = "eglMakeCurrent";
     if (!eglMakeCurrent(d->display, d->surface, d->surface, d->context))
         goto fail;
+    g_fail_step = NULL;
     eglQuerySurface(d->display, d->surface, EGL_WIDTH, &d->width);
     eglQuerySurface(d->display, d->surface, EGL_HEIGHT, &d->height);
     d->ok = true;
@@ -140,8 +182,7 @@ int gfx_android_display_height(const struct gfx_android_display *d) {
 #else
 
 /* Non-Android builds: translation unit intentionally empty. The Android
- * path is documented as NOT TESTED until it is compiled against the NDK
- * and run on a device. */
+ * path is built and run only by the audit APK (gfx/android/). */
 typedef int gfx_android_not_compiled_placeholder;
 
 #endif /* __ANDROID__ */

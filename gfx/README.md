@@ -13,12 +13,14 @@ API so it can later be linked into `ikernel` and called by guest code.
 | `gles2_shader.cpp` | GLSL ES 1.00 **subset**: lexer/parser/interpreter. Unsupported constructs fail compilation with an info log — never silently |
 | `gles2_raster.cpp` | Software rasterizer: clip-volume culling, edge-function fill, perspective-correct varying interpolation, depth test (LESS), (SRC_ALPHA, ONE_MINUS_SRC_ALPHA) blending, `discard` |
 | `eagl.h` / `eagl.cpp` | EAGL context API (ES1 refused, ES2, ES3 runs the ES2-semantics subset), sharegroups (identity), CAEAGLLayer-style drawable (double-buffered), `renderbufferStorage:fromDrawable`, `presentRenderbuffer` (flip + re-attach), stale-storage refusal via the framebuffer generation counter |
-| `gfx_android.cpp` | Android EGL/ANativeWindow bridge — **compiled only for Android builds; never compiled or run; NOT TESTED** |
+| `gfx_android.cpp` | Android EGL/ANativeWindow bridge (builds only for Android) — **PASS on the Android emulator** (Android 10 x86 image, software CPU, SwiftShader GL); **NOT TESTED on a physical device** |
 | `iosurface.h` / `iosurface.cpp` | IOSurface subset (Milestone 7): typed creation properties, IDs/lookup, lock/unlock, surface attach (32bpp, one plane) |
 | `ca.h` / `ca.cpp` | CoreAnimation subset (Milestone 7): layer tree with z-order, anchor-correct 2D transforms, opacity blend, IOSurface contents, software compositor |
+| `touch.h` / `touch.cpp` | Touch input translation (Milestone 8): Android touch samples → iOS-style touch events (began/moved/ended/cancelled, up to 16 contacts, tap count, letterboxed coordinate mapping) |
 | `tests/gfx_test.cpp` | Host audit suite: 942 checks over every audit item |
+| `tests/touch_test.cpp` | Milestone 8 host suite: 340 checks (mapping, lifecycle, multi-touch, cancel, tap counts, error paths) |
 | `tests/ca_test.cpp` | Milestone 7 host suite: 100 checks (IOSurface + compositing + full GLES→EAGL→CA pipeline) |
-| `tests/gfx_test_a64.cpp` | 46-check subset compiled static aarch64-musl, executed under qemu-aarch64 (the ikernel execution model) |
+| `tests/gfx_test_a64.cpp` | 67-check subset compiled static aarch64-musl, executed under qemu-aarch64 (the ikernel execution model) |
 
 ## Honest scope (what is NOT implemented)
 
@@ -27,16 +29,16 @@ API so it can later be linked into `ikernel` and called by guest code.
   line/point-of-size primitives (lines are refused), no scissor, no stencil,
   blending supports only the classic SRC_ALPHA pair, textures are RGBA8/
   RGB/Luminance uploads, GLSL covers the documented subset only.
-- **Android presentation has never been tested on a device** — there is no
-  ARM64 Android hardware or NDK environment in the development sandbox.
-  The device path is `gfx_android.cpp` (EGL/ANativeWindow), written
-  defensively but compiled nowhere so far.
+- **Android presentation is tested on the emulator only.** The audit APK
+  (`gfx/android/`) passes all 14 graphics checks on the Android emulator
+  (Android 10 x86 image, software CPU and SwiftShader GL). No physical
+  ARM64 device was available, so a device run is still open.
 - The EAGL sharegroup is identity metadata; cross-context GL object
   sharing is not implemented.
 
 ## Build and run
 
 ```sh
-make -C gfx test        # host suite (g++): 942 checks
+make -C gfx test        # host suites (g++): 942 + 100 + 340 checks
 make -C gfx run-aarch64 # static aarch64-musl build, run under qemu-aarch64
 ```

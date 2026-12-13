@@ -6,7 +6,8 @@ project(gfx_audit C CXX)
 # device the REAL GLES driver is used instead.
 add_library(gfx_audit SHARED
     gfx_device_audit.cpp
-    ../gfx_android.cpp)
+    ../gfx_android.cpp
+    ../touch.cpp)
 
 target_include_directories(gfx_audit PRIVATE ..)
 target_compile_options(gfx_audit PRIVATE -std=c++17 -Wall -Wextra)

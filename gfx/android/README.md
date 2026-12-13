@@ -1,75 +1,85 @@
-# gfx/android — on-device Milestone 5/6 verification APK
+# gfx/android — audit APK (graphics + touch)
 
-Runs the graphics audit checklist on a **real ARM64 Android device**:
-ANativeWindow acquisition, EGL/GLES 2.0 init, an RGBW quadrant pattern
-rendered through the real GLES driver, real `eglSwapBuffers` presentation,
-`glReadPixels` verification of all four quadrants, surface resize handling,
-a 300-frame leak loop with RSS bound, and destroy/recreate — printing one
-`AUDIT item=… result=PASS|FAIL` line per item plus
-`AUDIT-VERDICT ALL-PASS` / `AUDIT-VERDICT <N>-FAILURES` on logcat.
+An Android app that runs the Milestone 5/6 graphics audit and the
+Milestone 8 touch audit against the real Android display stack:
+`SurfaceView` → `ANativeWindow` → EGL → the device's GLES driver →
+`eglSwapBuffers`, with `glReadPixels` verification.
+
+It prints to logcat under the tag `gfx-device-audit`:
+
+```
+AUDIT item=<name> result=PASS|FAIL detail=...
+AUDIT-VERDICT ALL-PASS            (or AUDIT-VERDICT <N>-FAILURES)
+TOUCH phase=began|moved|ended|cancelled id= x= y= radius= tap= in_bounds=
+TOUCH-VERDICT ALL-PASS            (or TOUCH-VERDICT <N>-FAILURES)
+```
 
 ## Status
 
-- `gfx_device_audit.cpp` and `../gfx_android.cpp` are **compile-checked**
-  for `aarch64-linux-android` (zig cc + the public Android/Khronos headers;
-  the bridge bug `gfx_android_shutdown` used-before-declared was found and
-  fixed by this check). Neither has ever been **executed** — a device run
-  is still required before any on-device PASS may be claimed.
-- The full NDK build also now **succeeds and links** (`gradle
-  :app:assembleDebug` with SDK 34 + NDK r26.3): it caught and fixed the
-  CMake path (`../CMakeLists.txt`), missing `gradle.properties`
-  (`android.useAndroidX`), `new`/`delete` under `-DANDROID_STL=none`,
-  the missing `gfx_android_display_width/height` definitions, and swapped
-  green/white quadrant formulas in the audit shader. The compiled APK is
-  attached to the GitHub release; execution status is still NOT TESTED
-  until your device run.
+| Environment | Graphics (14 checks) | Touch (4 items) |
+| --- | --- | --- |
+| Android emulator, Android 10 x86 image, software CPU, SwiftShader GL | **PASS** (`AUDIT-VERDICT ALL-PASS`) | **PASS** (`TOUCH-VERDICT ALL-PASS`) |
+| Physical ARM64 device | **NOT TESTED** | **NOT TESTED** |
 
-## Build (Android Studio or command line)
+The emulator is not a device: its GL is software and its touch events are
+synthesised by `adb shell input`. Details and the list of bugs the emulator
+run found are in `docs/TEST-REPORT-MILESTONE-8.md`; the emulator log is in
+`docs/reports/milestone8-emulator-logcat.txt`.
+
+## Build
+
+Without Gradle, the NDK or a JDK compiler (`build-apk.sh`): zig
+(`pip install ziglang`), SDK platform 34 and build-tools 34.0.0, a Java
+runtime, binutils `readelf`, the Eclipse compiler jar (`ecj.jar`) and the
+public Android/Khronos headers.
 
 ```sh
-cd gfx/android
-gradle :app:assembleDebug        # needs Android SDK 34 + NDK r26+ + cmake
-# output: app/build/outputs/apk/debug/app-debug.apk
+export ANDROID_HOME=~/Android/Sdk JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+export ECJ_JAR=/path/to/ecj.jar ANDROID_HDR=/path/to/android-headers
+cd gfx/android && ./build-apk.sh
+# output: build/idroid-gfx-audit-debug.apk (arm64-v8a, x86_64, x86)
 ```
 
-Or open `gfx/android/` in Android Studio and press Run with an ARM64
-device/emulator attached.
+The native library is linked against generated stub libraries in place of
+the NDK's, so `libEGL`, `libGLESv2`, `libandroid` and `liblog` are recorded
+as dependencies. The Gradle project next to it is the alternative for
+Android Studio users (SDK 34, NDK r26+, CMake):
+
+```sh
+cd gfx/android && gradle :app:assembleDebug
+```
 
 ## Run
 
 ```sh
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r gfx/android/build/idroid-gfx-audit-debug.apk
 adb logcat -c
 adb shell am start -n com.idroid.gfx/.GfxAuditActivity
 adb logcat -s gfx-device-audit
+# the graphics audit takes about a minute (300-frame leak loop); then:
+adb shell input swipe 100 200 600 1000 500   # began -> moved -> ended
+adb shell input tap 384 568                  # a tap
 ```
 
-Expected logcat (on a healthy device):
+The touch report is printed three seconds after the last touch. Swiping
+and tapping by hand works the same way; a quick double tap should show
+`tap=2` on its `began` line.
 
-```
-=== gfx device audit start ===
-AUDIT item=android_surface result=PASS
-AUDIT item=gles_init result=PASS
-AUDIT item=render result=PASS
-AUDIT item=android_presentation result=PASS
-AUDIT item=readback_verification result=PASS
-AUDIT item=resize_query result=PASS
-…
-AUDIT-VERDICT ALL-PASS
-```
-
-The activity title also shows the verdict. When the device reports
-`AUDIT-VERDICT ALL-PASS`, the two NOT TESTED rows of the Milestone 5/6
-audit (Android Surface, Android presentation) can be flipped to PASS with
-this logcat as the evidence.
+On a phone, check that `AUDIT-VERDICT ALL-PASS` and `TOUCH-VERDICT
+ALL-PASS` are printed, then rotate the device while the app is open and
+start it again: the `resize_render` and `resize_present` items should
+then report a new size instead of `same size`.
 
 ## Layout
 
 | File | Purpose |
 | --- | --- |
-| `gfx_device_audit.cpp` | the checklist (JNI + native audit; no STL/libc I/O by design) |
-| `../gfx_android.cpp` | the EGL/ANativeWindow bridge it drives |
+| `gfx_device_audit.cpp` | the checklists (JNI + native audit; no STL/libc stream I/O) |
+| `../gfx_android.cpp` | the EGL/ANativeWindow bridge the graphics audit drives |
 | `../gfx_android.h` | bridge API |
-| `app/…/GfxAuditActivity.kt` | SurfaceView plumbing + verdict display |
-| `CMakeLists.txt` | native lib (links EGL, GLESv2, android, log) |
-| `app/build.gradle.kts` | gradle module (arm64-v8a only) |
+| `../touch.cpp` | the touch translator the touch audit drives |
+| `app/…/GfxAuditActivity.java` | `SurfaceView` plumbing, `MotionEvent` flattening, verdict display |
+| `include-shim/` | minimal bionic headers for the script build only |
+| `CMakeLists.txt` | native lib for the Gradle build (links EGL, GLESv2, android, log) |
+| `app/build.gradle.kts` | Gradle module |
+| `build-apk.sh` | command-line build without Gradle/NDK |

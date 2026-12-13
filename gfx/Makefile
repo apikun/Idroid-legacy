@@ -14,10 +14,10 @@ ZIG := python3 -m ziglang
 QEMU ?= /home/z/my-project/work/qemu-aarch64
 
 HOSTSRC := gfx_core.cpp gles2.cpp gles2_shader.cpp gles2_raster.cpp eagl.cpp \
-           iosurface.cpp ca.cpp
+           iosurface.cpp ca.cpp touch.cpp
 A64SRC := $(HOSTSRC)
 
-.PHONY: all test clean aarch64 run-aarch64 android-cc
+.PHONY: all test clean aarch64 run-aarch64 android-cc touch_test
 
 all: test
 
@@ -28,15 +28,19 @@ ca_test: tests/ca_test.cpp $(HOSTSRC) gfx.h gles2.h gles2_int.h eagl.h \
          iosurface.h ca.h
 	$(GXX) $(CXXFLAGS) -o $@ tests/ca_test.cpp $(HOSTSRC)
 
-test: gfx_test ca_test
+touch_test: tests/touch_test.cpp touch.cpp touch.h
+	$(GXX) $(CXXFLAGS) -o $@ tests/touch_test.cpp touch.cpp
+
+test: gfx_test ca_test touch_test
 	./gfx_test
 	./ca_test
+	./touch_test
 
 # NOTE: gfx_android.cpp is excluded on purpose — it compiles only for
 # Android builds (needs EGL/ANativeWindow headers from the NDK).
 
 aarch64: tests/gfx_test_a64
-tests/gfx_test_a64: tests/gfx_test_a64.cpp $(A64SRC) gfx.h gles2.h gles2_int.h eagl.h
+tests/gfx_test_a64: tests/gfx_test_a64.cpp $(A64SRC) gfx.h gles2.h gles2_int.h eagl.h touch.h
 	$(ZIG) c++ $(CXXFLAGS) -target aarch64-linux-musl -static -o $@ \
 	    tests/gfx_test_a64.cpp $(A64SRC)
 
@@ -57,4 +61,4 @@ android-cc:
 	@echo "android compile-check PASS (gfx_android.o + gfx_device_audit.o)"
 
 clean:
-	rm -f gfx_test ca_test tests/gfx_test_a64
+	rm -f gfx_test ca_test touch_test tests/gfx_test_a64

@@ -4,10 +4,9 @@
  * harness (android/gfx_device_audit.cpp) drives these entry points to run
  * the Milestone 5/6 verification checklist on real hardware.
  *
- * STATUS: compile-checked against the public Android headers
- * (aarch64-linux-android, zig cc + NDK sysroot headers + minimal bionic
- * shims); NEVER executed — a real ARM64 Android device run is still
- * required before any on-device PASS can be claimed. */
+ * STATUS: PASS on the Android emulator (Android 10 x86 image, software
+ * CPU and SwiftShader GL; docs/TEST-REPORT-GRAPHICS.md §7). NOT TESTED on
+ * a physical ARM64 device. */
 #ifndef GFX_ANDROID_H
 #define GFX_ANDROID_H
 
@@ -27,6 +26,12 @@ typedef struct gfx_android_display gfx_android_display;
  * Returns NULL on failure (and cleans up internally). */
 gfx_android_display *gfx_android_init(struct ANativeWindow *window);
 void gfx_android_shutdown(gfx_android_display *d);
+/* Name of the EGL call the last gfx_android_init failed in, NULL if none. */
+const char *gfx_android_last_fail_step(void);
+/* Extra detail for that failure (0 when there is none). */
+int gfx_android_last_fail_info(void);
+/* Non-zero when the display uses an RGBA 8/8/8/8 config (else RGB 8/8/8). */
+int gfx_android_config_has_alpha(void);
 
 /* Real presentation: eglSwapBuffers. False on EGL loss / dead surface. */
 bool gfx_android_present(gfx_android_display *d);

@@ -10,7 +10,8 @@
  * the software backend renders real pixels (verified by pixel tests); full GLSL,
  * mipmapping, line/point primitives and a real Android display path are NOT
  * implemented. The Android bridge lives in gfx_android.cpp and is compiled only
- * for Android builds; it has never been tested on a device.
+ * for Android builds; it passes the audit APK on the Android emulator and is
+ * NOT TESTED on a physical device.
  */
 #ifndef GFX_GFX_H
 #define GFX_GFX_H

@@ -12,6 +12,7 @@
 #include "../gfx.h"
 #include "../gles2.h"
 #include "../iosurface.h"
+#include "../touch.h"
 #include "../gles2_int.h"
 
 #include <cmath>
@@ -219,6 +220,58 @@ int main(void) {
         iosurface_release(io);
         CHECK(ca_live_layer_count() == 0);
         CHECK(iosurface_live_count() == 0);
+    }
+
+    /* [M8] touch input: mapping, phases, multi-touch, cancel */
+    {
+        gfx_touch_config tc;
+        gfx_touch_default_config(&tc);
+        tc.android_width = 640;
+        tc.android_height = 1136; /* 2x: no letterbox */
+        CHECK(gfx_touch_init(&tc));
+        gfx_android_touch_sample s;
+        memset(&s, 0, sizeof(s));
+        s.tool_type = GFX_TOOL_FINGER;
+        s.pressure = 0.5f;
+        s.time_ns = 1000000000LL;
+        gfx_touch_event te;
+        s.action = GFX_AT_DOWN;
+        s.pointer_id = 5;
+        s.x = 320;
+        s.y = 284;
+        CHECK(gfx_touch_push(&s, &te) == 1);
+        CHECK(te.phase == GFX_TOUCH_PHASE_BEGAN);
+        CHECK(te.x == 160.0f && te.y == 142.0f);
+        CHECK(te.tap_count == 1 && te.in_bounds);
+        CHECK(te.timestamp == 1.0);
+        uint32_t id = te.touch_id;
+        s.action = GFX_AT_MOVE;
+        s.x = 330; /* five points */
+        s.time_ns += 1000000;
+        CHECK(gfx_touch_push(&s, &te) == 1);
+        CHECK(te.phase == GFX_TOUCH_PHASE_MOVED && te.touch_id == id);
+        CHECK(te.x == 165.0f);
+        s.action = GFX_AT_MOVE;
+        s.x = 330.4f; /* a fifth of a point: suppressed */
+        CHECK(gfx_touch_push(&s, &te) == 0);
+        s.action = GFX_AT_DOWN;
+        s.pointer_id = 6;
+        s.x = 100;
+        s.y = 900;
+        CHECK(gfx_touch_push(&s, &te) == 1);
+        CHECK(te.touch_id != id);
+        CHECK(gfx_touch_active_count() == 2);
+        s.action = GFX_AT_UP;
+        CHECK(gfx_touch_push(&s, &te) == 1);
+        CHECK(te.phase == GFX_TOUCH_PHASE_ENDED);
+        CHECK(gfx_touch_active_count() == 1);
+        gfx_touch_event cancelled[2];
+        CHECK(gfx_touch_cancel_all(cancelled, 2, s.time_ns + 1) == 1);
+        CHECK(cancelled[0].phase == GFX_TOUCH_PHASE_CANCELLED);
+        CHECK(cancelled[0].touch_id == id);
+        CHECK(gfx_touch_active_count() == 0);
+        s.time_ns += 2;
+        CHECK(gfx_touch_push(&s, &te) == GFX_TOUCH_ENOENT);
     }
 
     printf("%d checks, %d failures\n", g_checks, g_fail);

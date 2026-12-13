@@ -55,11 +55,11 @@ lives in `docs/TEST-REPORT-MILESTONE-1.md`.
 | Mach-O execution on device | No | No | **BLOCKED** (no ARM64 Android hardware) |
 | Process/thread model for iOS 7 userspace | No | No | NOT STARTED |
 | IOKit compatibility (iOS 7 registry) | No | No | NOT STARTED |
-| Framebuffer / SurfaceFlinger bridge | Partial | gfx module: RGBA8888/BGRA8888/RGB565 surfaces, double-buffered framebuffer, stride alignment, bounds-checked pixel ops, pattern, rotation, swap | **TESTED** (host 942-check + aarch64 37-check suites); Android surface path NOT TESTED |
-| EAGL / OpenGL ES bridge | Partial | gfx module: EAGL contexts (ES1 refused), sharegroup identity, CAEAGLLayer drawable, renderbufferStorage:fromDrawable, presentRenderbuffer, GLES 2.0 software subset (shaders/rasterizer/textures/FBO/depth/blend) | **TESTED** (host + qemu-aarch64 suites); on-device presentation NOT TESTED |
+| Framebuffer / SurfaceFlinger bridge | Partial | gfx module: RGBA8888/BGRA8888/RGB565 surfaces, double-buffered framebuffer, stride alignment, bounds-checked pixel ops, pattern, rotation, swap | **TESTED** (host 942-check + aarch64 67-check suites); Android surface path **PASS on the Android emulator**, NOT TESTED on a physical device |
+| EAGL / OpenGL ES bridge | Partial | gfx module: EAGL contexts (ES1 refused), sharegroup identity, CAEAGLLayer drawable, renderbufferStorage:fromDrawable, presentRenderbuffer, GLES 2.0 software subset (shaders/rasterizer/textures/FBO/depth/blend) | **TESTED** (host + qemu-aarch64 suites); presentation **PASS on the Android emulator** (`eglSwapBuffers`, 14 of 14 audit checks), NOT TESTED on a physical device |
 | IOSurface | Partial | gfx module: create/properties/lock/registry/ID lookup, surface attach (RGBA8888/BGRA8888, 32bpp, one plane) | **TESTED** (host + qemu-aarch64); cross-process transfer NOT STARTED |
 | CoreAnimation compositing | Partial | gfx module: layer tree (cycles refused, z-order), anchor-correct 2D transforms, opacity blend, IOSurface contents, compositor into gfx surfaces | **TESTED** (host + qemu-aarch64); render server/animations NOT STARTED |
-| Touch input translation | No | No | NOT STARTED |
+| Touch input translation | Yes | gfx module: Android touch samples → iOS-style touch events (began/moved/ended/cancelled, up to 16 contacts, tap count, letterboxed coordinate mapping, movement threshold) | **TESTED** (host 340-check + qemu-aarch64 + Android emulator); physical digitizer NOT TESTED |
 | SpringBoard to Home Screen | No | No | NOT STARTED |
 
 ## Test environment record
@@ -72,6 +72,7 @@ lives in `docs/TEST-REPORT-MILESTONE-1.md`.
 | git | 2.47.3 |
 | Build config | Pure Python, no compilation step |
 | Device | N/A (host) — **no ARM64 Android hardware was available; nothing is marked VERIFIED on device grounds** (Milestone 2 host suites: Linux x86_64, g++ 14.2.0) |
+| Android emulator | Android emulator 37.3.10.0, `system-images;android-29;default;x86` (Android 10, 32-bit x86), software CPU emulation (no KVM) and SwiftShader GL. Used for the gfx audit APK (graphics and touch). **Emulator evidence only — it is not a device** (see `docs/TEST-REPORT-MILESTONE-8.md`) |
 | Permissions | N/A |
 | Logs | download.log preserved; JSON artifacts in `docs/reports/` |
 

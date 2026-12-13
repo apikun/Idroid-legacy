@@ -23,10 +23,12 @@ milestones** (Framebuffer and Basic Graphics; EAGL Compatibility) are
 **IMPLEMENTED and TESTED** as the portable `gfx/` module — framebuffer
 (formats/stride/rotation/swap), a GLES 2.0 software subset with a GLSL ES
 1.00 interpreter, and the EAGL context/drawable/present model — 942-check
-host suite and a 37-check static-aarch64 suite under qemu-aarch64, all
-green. The Android Surface bridge (`gfx/gfx_android.cpp`) is written but
-**NOT TESTED**: no ARM64 Android device or NDK exists in the development
-environment. See
+host suite and a 67-check static-aarch64 suite under qemu-aarch64, all
+green. The Android Surface bridge (`gfx/gfx_android.cpp`) and the
+presentation path (`eglSwapBuffers`) **PASS on the Android emulator**
+(Android 10 x86 image, software CPU and software GL: all 14 checks of the
+audit APK). They are **NOT TESTED on a physical device** — none was
+available. See
 [docs/ARCHITECTURE-MILESTONE-5-6.md](docs/ARCHITECTURE-MILESTONE-5-6.md),
 [docs/TEST-REPORT-MILESTONE-5-6.md](docs/TEST-REPORT-MILESTONE-5-6.md),
 [docs/TEST-REPORT-GRAPHICS.md](docs/TEST-REPORT-GRAPHICS.md) and
@@ -35,6 +37,11 @@ environment. See
 official M7 text, so the COMPATIBILITY-MATRIX order is used) is
 **IMPLEMENTED and TESTED** with a 100-check suite plus aarch64 coverage;
 see [docs/TEST-REPORT-MILESTONE-7.md](docs/TEST-REPORT-MILESTONE-7.md).
+**Milestone 8** (touch input translation, again by the COMPATIBILITY-MATRIX
+order) is **IMPLEMENTED and TESTED** with a 340-check host suite, 21
+qemu-aarch64 checks and a PASS of the audit APK's touch items on the
+Android emulator; it is NOT TESTED on a physical device. See
+[docs/TEST-REPORT-MILESTONE-8.md](docs/TEST-REPORT-MILESTONE-8.md).
 
 ## What is proven so far (all against the real 11D257 IPSW)
 
@@ -80,7 +87,8 @@ macho/     Milestone 2 loader core (C++17): parse/validate/map/entry + CLI + tes
 ikernel/   Milestones 3–6 kernel (ARM64 musl): BSD layer, signals, Mach IPC,
            dyld/shared-cache boot, psynch; guest test programs
 gfx/       Graphics milestones: framebuffer, GLES 2.0 software subset,
-           EAGL compatibility + Android bridge (NOT TESTED on device) + tests
+           EAGL compatibility, Android bridge (PASS on emulator) and touch
+           input translation + tests; gfx/android holds the audit APK
 scripts/   evidence generators (docs tables come from the JSON reports)
 docs/      architecture docs, survey and syscall tables, test reports, matrix,
            JSON evidence under docs/reports/

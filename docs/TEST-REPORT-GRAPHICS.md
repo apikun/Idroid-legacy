@@ -19,12 +19,12 @@ scratch (this document).
 
 | Feature | Status | Evidence |
 | --- | --- | --- |
-| Android Surface | **NOT TESTED** | `gfx/gfx_android.cpp` (EGL + ANativeWindow bridge) written; compiles only for `__ANDROID__`; never compiled or executed — no device/NDK in sandbox |
+| Android Surface | **PASS** (emulator) · **NOT TESTED** (device) | §8: `gfx_android_init` acquires the `ANativeWindow`, selects an RGBA 8/8/8/8 config and creates the EGL surface and context on the Android emulator. No physical device was available |
 | Framebuffer allocation | **PASS** | `gfx_test` "[F] surface lifecycle", "[F] framebuffer allocation": create/destroy/resize, refcounts, allocation balance via `gfx_live_allocations()`; invalid dims/formats rejected |
 | Pixel formats and stride | **PASS** | RGBA8888/BGRA8888/RGB565 round-trips verified byte-exact (BGRA memory order checked raw); 565 quantization (248,252,248) exact; stride `align(width*bpp, 64)` verified (100 px → 448 B) and row isolation proven (write last pixel of row 0, row 1 untouched) |
 | GLES initialization | **PASS** | ES1 context creation refused (`gles2_context_create(1)==NULL`), ES2/ES3 accepted; GL calls without a current context are safe no-ops; init errors reported via `glGetError` |
 | Rendering | **PASS** | Colored triangle rendered through shader pipeline; vertex-interpolated colors verified at three interior pixels (tol 12–45); texture-mapped quad with NEAREST sampling verified in all four quadrants; depth test verified (nearer green quad wins, red-only ring intact); FBO render-to-renderbuffer verified |
-| Android presentation | **NOT TESTED** | no device; the software present path (`gfx_fb_swap`, `eagl_present_renderbuffer`) is verified by pixel checks against the presented buffer, but `eglSwapBuffers` has never run |
+| Android presentation | **PASS** (emulator) · **NOT TESTED** (device) | §8: `eglSwapBuffers` ran for 300 leak-loop frames plus the render, resize and recreate steps on the Android emulator; a screenshot shows the red/green/blue/white pattern on the emulator display |
 | Synchronization | **PASS** | double-buffer swap: front buffer always holds one whole frame (12-frame alternating-pattern loop, corners must match); present after drawable release refuses cleanly (binding registry detaches renderbuffers); present after resize refuses via the fb generation counter |
 | Orientation and resizing | **PASS** | ROT_90/ROT_180 physical placement verified byte-exact on the front buffer; logical readback symmetric; viewport clamps writes; framebuffer resize updates dims and resets viewport |
 
@@ -126,11 +126,69 @@ Surface and Android presentation remain **NOT TESTED** until the APK
 reports `AUDIT-VERDICT ALL-PASS` on a real device; verdicts stay
 PARTIALLY COMPLETE.
 
-## 7. Reproduction
+## 7. Emulator run (2026-12-13)
+
+No physical device was available, so the audit APK was run on the
+Android emulator: Android 10 (`system-images;android-29;default;x86`,
+32-bit x86), Android emulator 37.3.10.0, software CPU emulation (no KVM)
+and SwiftShader software GL. The APK was built by
+`gfx/android/build-apk.sh` (no Gradle, NDK or JDK compiler needed) and
+carries `libgfx_audit.so` for arm64-v8a, x86_64 and x86.
+
+Running on a real Android framework found one bug in the bridge:
+`eglChooseConfig` had been called with a NULL match-count pointer, the
+emulator's EGL returned no config, and the audit failed at its first
+item. With a real count variable the RGBA 8/8/8/8 config is chosen. The
+run also found four problems in the build script alone (library
+dependencies, C++ linkage in the C shims, the position of `classes.dex`
+and a signing key that changed on every rebuild); they are listed in
+`docs/TEST-REPORT-MILESTONE-8.md`.
+
+Final build, fresh emulator, `adb shell am start -n
+com.idroid.gfx/.GfxAuditActivity`:
+
+```
+=== gfx device audit start ===
+surface 768x1136 config=RGBA8888
+AUDIT item=android_surface result=PASS
+AUDIT item=gles_init result=PASS
+AUDIT item=render result=PASS
+AUDIT item=android_presentation result=PASS
+AUDIT item=readback_verification result=PASS
+AUDIT item=resize_query result=PASS
+AUDIT item=resize_render result=PASS detail=same size; render path already covered
+AUDIT item=resize_present result=PASS detail=same size
+AUDIT item=leak_loop result=PASS
+AUDIT item=leak_rss result=PASS
+AUDIT item=surface_destroy result=PASS
+AUDIT item=surface_recreate result=PASS
+AUDIT item=recreate_render result=PASS
+AUDIT item=recreate_present result=PASS
+=== gfx device audit done: 14 checks, 0 failures ===
+AUDIT-VERDICT ALL-PASS
+```
+
+
+The log itself is `docs/reports/milestone8-emulator-logcat.txt`. A
+screenshot taken afterwards shows the pattern on the emulator
+display: red top-left, green top-right, blue bottom-left, white
+bottom-right (`screenshot_quadrants` in
+`docs/reports/touch-milestone8-evidence.json`).
+
+The resize items passed on the unchanged 768 × 1136 surface: the
+emulator was not rotated, so the size-change branch was not taken.
+This branch and the run on a physical device remain open. One of seven
+launches on the emulator stalled, with the app's render thread blocked
+in the emulator's own graphics pipe (the host had about 170 MB of
+memory free at the time); after an emulator restart the same APK
+passed. The emulator is not a device: these rows are PASS on
+the emulator and NOT TESTED on hardware.
+
+## 8. Reproduction
 
 ```sh
-make -C gfx test          # 942 + 100 checks, 0 failures (host)
-make -C gfx run-aarch64   # 46 checks, 0 failures (qemu-aarch64, static musl)
+make -C gfx test          # 942 + 100 + 340 checks, 0 failures (host)
+make -C gfx run-aarch64   # 67 checks, 0 failures (qemu-aarch64, static musl)
 make -C gfx android-cc    # Android bridge + harness compile-check (aarch64-android)
 cd gfx/android && gradle :app:assembleDebug   # real NDK APK build (SDK 34 + NDK r26)
 ```

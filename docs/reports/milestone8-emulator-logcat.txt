@@ -1,0 +1,57 @@
+# Android emulator run of the gfx audit APK, 2026-12-13
+# (Android 10 x86 image, software CPU + SwiftShader GL; emulator evidence only)
+# adb logcat -d -v threadtime -s gfx-device-audit
+12-13 04:01:59.033  3004  3045 I gfx-device-audit: === gfx device audit start ===
+12-13 04:01:59.320  3004  3045 I gfx-device-audit: AUDIT item=android_surface result=PASS detail=
+12-13 04:01:59.320  3004  3045 I gfx-device-audit: AUDIT item=gles_init result=PASS detail=
+12-13 04:01:59.320  3004  3045 I gfx-device-audit: surface 768x1136 config=RGBA8888
+12-13 04:01:59.408  3004  3045 I gfx-device-audit: AUDIT item=render result=PASS detail=
+12-13 04:01:59.636  3004  3045 I gfx-device-audit: AUDIT item=android_presentation result=PASS detail=
+12-13 04:01:59.640  3004  3045 I gfx-device-audit: AUDIT item=readback_verification result=PASS detail=
+12-13 04:01:59.664  3004  3045 I gfx-device-audit: AUDIT item=resize_query result=PASS detail=
+12-13 04:01:59.664  3004  3045 I gfx-device-audit: AUDIT item=resize_render result=PASS detail=same size; render path already covered
+12-13 04:01:59.664  3004  3045 I gfx-device-audit: AUDIT item=resize_present result=PASS detail=same size
+12-13 04:02:38.963  3004  3045 I gfx-device-audit: AUDIT item=leak_loop result=PASS detail=
+12-13 04:02:38.964  3004  3045 I gfx-device-audit: AUDIT item=leak_rss result=PASS detail=
+12-13 04:02:39.026  3004  3045 I gfx-device-audit: AUDIT item=surface_destroy result=PASS detail=
+12-13 04:02:39.272  3004  3045 I gfx-device-audit: AUDIT item=surface_recreate result=PASS detail=
+12-13 04:02:39.350  3004  3045 I gfx-device-audit: AUDIT item=recreate_render result=PASS detail=
+12-13 04:02:39.461  3004  3045 I gfx-device-audit: AUDIT item=recreate_present result=PASS detail=
+12-13 04:02:39.468  3004  3045 I gfx-device-audit: === gfx device audit done: 14 checks, 0 failures ===
+12-13 04:02:39.468  3004  3045 I gfx-device-audit: AUDIT-VERDICT ALL-PASS
+12-13 04:04:07.873  3004  3004 I gfx-device-audit: TOUCH phase=began id=1 x=41.7 y=130.7 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:07.926  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=102.5 y=228.0 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:07.946  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=118.3 y=253.3 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:07.961  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=126.2 y=265.9 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:07.981  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=133.2 y=277.0 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:07.998  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=140.1 y=288.1 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.017  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=147.0 y=299.3 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.044  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=158.3 y=317.3 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.061  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=165.8 y=329.3 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.076  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=174.8 y=343.8 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.097  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=181.8 y=354.9 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.114  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=188.3 y=365.3 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.142  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=199.6 y=383.3 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.163  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=206.7 y=394.7 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.179  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=215.8 y=409.3 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.198  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=223.5 y=421.6 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.208  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=230.4 y=432.7 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.228  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=237.4 y=443.8 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.246  3004  3004 I gfx-device-audit: TOUCH phase=moved id=1 x=244.3 y=454.9 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:08.261  3004  3004 I gfx-device-audit: TOUCH phase=ended id=1 x=250.0 y=464.0 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:11.269  3004  3004 I gfx-device-audit: === gfx touch audit (surface 768x1136 px -> 320x568 pt, scale 0.4167) ===
+12-13 04:04:11.270  3004  3004 I gfx-device-audit: AUDIT item=touch_down result=PASS detail=
+12-13 04:04:11.270  3004  3004 I gfx-device-audit: AUDIT item=touch_move result=PASS detail=
+12-13 04:04:11.270  3004  3004 I gfx-device-audit: AUDIT item=touch_up result=PASS detail=
+12-13 04:04:11.270  3004  3004 I gfx-device-audit: AUDIT item=touch_coordinates result=PASS detail=
+12-13 04:04:11.270  3004  3004 I gfx-device-audit: touch totals: began=1 moved=18 ended=1 cancelled=0
+12-13 04:04:11.270  3004  3004 I gfx-device-audit: TOUCH-VERDICT ALL-PASS
+12-13 04:04:15.092  3004  3004 I gfx-device-audit: TOUCH phase=began id=2 x=160.0 y=284.0 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:15.111  3004  3004 I gfx-device-audit: TOUCH phase=ended id=2 x=160.0 y=284.0 radius=160.0 tap=1 in_bounds=1
+12-13 04:04:18.116  3004  3004 I gfx-device-audit: === gfx touch audit (surface 768x1136 px -> 320x568 pt, scale 0.4167) ===
+12-13 04:04:18.116  3004  3004 I gfx-device-audit: AUDIT item=touch_down result=PASS detail=
+12-13 04:04:18.116  3004  3004 I gfx-device-audit: AUDIT item=touch_move result=PASS detail=
+12-13 04:04:18.116  3004  3004 I gfx-device-audit: AUDIT item=touch_up result=PASS detail=
+12-13 04:04:18.116  3004  3004 I gfx-device-audit: AUDIT item=touch_coordinates result=PASS detail=
+12-13 04:04:18.116  3004  3004 I gfx-device-audit: touch totals: began=2 moved=18 ended=2 cancelled=0
+12-13 04:04:18.116  3004  3004 I gfx-device-audit: TOUCH-VERDICT ALL-PASS
